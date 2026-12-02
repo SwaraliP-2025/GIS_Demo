@@ -2,7 +2,7 @@
 
 ## Added
 - `tisgaon_normalise.py` — inspect Google Earth KML (folder / placemark / geometry table), map to portal `layer` values, emit `tisgaon_traced_layers.geojson` with `source: CSMRDA Tisgaon KML`, `is_traced: true`, `length_km` / `area_ha`, and `tr-` feature ids.
-- `tisgaon_traced_layers.geojson` — placeholder (0 features) until KML is normalised.
+- `tisgaon_traced_layers.geojson` — populated OSM/traced pack (see `README.md`; regenerate with `tisgaon_amrut_fast.py`).
 - `CSMRDA Village GIS Portal (Demo).html` — additive traced-layer pipeline for **Tisgaon · Chhatrapati Sambhajinagar** only:
   - Loads `tisgaon_traced_layers.geojson` after demo pack (404 / empty → silent fallback to demo-only behaviour).
   - Layers tab toggle: **Traced layers (real)** vs **Demo layers (illustrative)** (persisted `csm_tg_src` in localStorage).
