@@ -1,0 +1,1385 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2" xmlns:kml="http://www.opengis.net/kml/2.2" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:ex="http://earth.google.com/kml/ext">
+<Document id="15BoG9WFxjejvNj6CF6X1xGKVrDBhpJ5d">
+	<ex:extension>base64;Co4BCoEBCn8KAggBEnkKdwokCiAKAwjQDxoHCNLtZRD_ASEAAAAAAADwPykAAAAAAAAAABgAEg8KCAitgO8HEP8BEKAfGAAaGgoHCP___wcQQBIICK2A7wcQ_wEYoB8gACgAIgkIARIFCP___wcqFwgBEggI____BxD_ARkAAAAAAADwPyAAEgQIARAAGgIIAA</ex:extension>
+	<name>Tisgaon Data Layers</name>
+	<gx:CascadingStyle kml:id="__managed_style_079F267A1C4366D7BC8F_highlight">
+		<ex:extension>base64;EgIYAQ</ex:extension>
+		<Style>
+			<IconStyle>
+				<scale>1.2</scale>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=1976d2&amp;id=2000&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>fff5a542</color>
+				<width>4</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>00ffffff</color>
+			</PolyStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<gx:CascadingStyle kml:id="__managed_style_079F267A1C4366D7BC8F_normal">
+		<ex:extension>base64;EgIYAQ</ex:extension>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=1976d2&amp;id=2000&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>fff5a542</color>
+				<width>2.66667</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>00ffffff</color>
+			</PolyStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<StyleMap id="__managed_style_079F267A1C4366D7BC8F">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#__managed_style_079F267A1C4366D7BC8F_normal</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#__managed_style_079F267A1C4366D7BC8F_highlight</styleUrl>
+		</Pair>
+	</StyleMap>
+	<gx:CascadingStyle kml:id="__managed_style_18841044BB4366D7BC8E_normal">
+		<ex:extension>base64;EgIYAQ</ex:extension>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=1976d2&amp;id=2000&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ff007cf5</color>
+				<width>2.66667</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>00ffffff</color>
+			</PolyStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<StyleMap id="__managed_style_01E9DB13D14366D7BC8E">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#__managed_style_01E9DB13D14366D7BC8E_normal</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#__managed_style_01E9DB13D14366D7BC8E_highlight</styleUrl>
+		</Pair>
+	</StyleMap>
+	<gx:CascadingStyle kml:id="__managed_style_01E9DB13D14366D7BC8E_normal">
+		<ex:extension>base64;EgIYAQ</ex:extension>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=1976d2&amp;id=2000&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ffd27619</color>
+				<width>2.66667</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>40ffffff</color>
+			</PolyStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<gx:CascadingStyle kml:id="__managed_style_1C55922CFB4366D7BC8C_highlight">
+		<ex:extension>base64;EgIYAQ</ex:extension>
+		<Style>
+			<IconStyle>
+				<scale>1.2</scale>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=1976d2&amp;id=2000&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ffa21f7b</color>
+				<width>4</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>00ffffff</color>
+			</PolyStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<gx:CascadingStyle kml:id="__managed_style_1C55922CFB4366D7BC8C_normal">
+		<ex:extension>base64;EgIYAQ</ex:extension>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=1976d2&amp;id=2000&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ffa21f7b</color>
+				<width>2.66667</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>00ffffff</color>
+			</PolyStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<gx:CascadingStyle kml:id="__managed_style_1DC99025F44366D7BC8F_highlight">
+		<ex:extension>base64;EgIYAQ</ex:extension>
+		<Style>
+			<IconStyle>
+				<scale>1.2</scale>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=1976d2&amp;id=2000&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ff26a7ff</color>
+				<width>4</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>00ffffff</color>
+			</PolyStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<StyleMap id="__managed_style_1C55922CFB4366D7BC8C">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#__managed_style_1C55922CFB4366D7BC8C_normal</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#__managed_style_1C55922CFB4366D7BC8C_highlight</styleUrl>
+		</Pair>
+	</StyleMap>
+	<gx:CascadingStyle kml:id="__managed_style_0B55DAB3154366D7BC8C_highlight">
+		<ex:extension>base64;EgIYAQ</ex:extension>
+		<Style>
+			<IconStyle>
+				<scale>1.2</scale>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=1976d2&amp;id=2000&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ff9aa626</color>
+				<width>4</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>00ffffff</color>
+			</PolyStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<gx:CascadingStyle kml:id="__managed_style_2E9DAC38F64366D7BC8C_normal">
+		<ex:extension>base64;EgIYAQ</ex:extension>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=1976d2&amp;id=2000&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ff6b7900</color>
+				<width>2.66667</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>00ffffff</color>
+			</PolyStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<StyleMap id="__managed_style_18841044BB4366D7BC8E">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#__managed_style_18841044BB4366D7BC8E_normal</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#__managed_style_18841044BB4366D7BC8E_highlight</styleUrl>
+		</Pair>
+	</StyleMap>
+	<gx:CascadingStyle kml:id="__managed_style_0B55DAB3154366D7BC8C_normal">
+		<ex:extension>base64;EgIYAQ</ex:extension>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=1976d2&amp;id=2000&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ff9aa626</color>
+				<width>2.66667</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>00ffffff</color>
+			</PolyStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<gx:CascadingStyle kml:id="__managed_style_2E9DAC38F64366D7BC8C_highlight">
+		<ex:extension>base64;EgIYAQ</ex:extension>
+		<Style>
+			<IconStyle>
+				<scale>1.2</scale>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=1976d2&amp;id=2000&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ff6b7900</color>
+				<width>4</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>00ffffff</color>
+			</PolyStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<StyleMap id="__managed_style_2E9DAC38F64366D7BC8C">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#__managed_style_2E9DAC38F64366D7BC8C_normal</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#__managed_style_2E9DAC38F64366D7BC8C_highlight</styleUrl>
+		</Pair>
+	</StyleMap>
+	<gx:CascadingStyle kml:id="__managed_style_06093D43074366D7BC89_highlight">
+		<ex:extension>base64;EgIYAQ</ex:extension>
+		<Style>
+			<IconStyle>
+				<scale>1.2</scale>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=1976d2&amp;id=2000&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ff2dc0fb</color>
+				<width>4</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>40ffffff</color>
+			</PolyStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<StyleMap id="__managed_style_06093D43074366D7BC89">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#__managed_style_06093D43074366D7BC89_normal</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#__managed_style_06093D43074366D7BC89_highlight</styleUrl>
+		</Pair>
+	</StyleMap>
+	<gx:CascadingStyle kml:id="__managed_style_18841044BB4366D7BC8E_highlight">
+		<ex:extension>base64;EgIYAQ</ex:extension>
+		<Style>
+			<IconStyle>
+				<scale>1.2</scale>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=1976d2&amp;id=2000&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ff007cf5</color>
+				<width>4</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>00ffffff</color>
+			</PolyStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<gx:CascadingStyle kml:id="__managed_style_38BCF434214366D7BC8C_normal">
+		<ex:extension>base64;EgIYAQ</ex:extension>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=1976d2&amp;id=2000&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ff2f2fd3</color>
+				<width>2.66667</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>40ffffff</color>
+			</PolyStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<StyleMap id="__managed_style_0B55DAB3154366D7BC8C">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#__managed_style_0B55DAB3154366D7BC8C_normal</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#__managed_style_0B55DAB3154366D7BC8C_highlight</styleUrl>
+		</Pair>
+	</StyleMap>
+	<gx:CascadingStyle kml:id="__managed_style_38BCF434214366D7BC8C_highlight">
+		<ex:extension>base64;EgIYAQ</ex:extension>
+		<Style>
+			<IconStyle>
+				<scale>1.2</scale>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=1976d2&amp;id=2000&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ff2f2fd3</color>
+				<width>4</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>40ffffff</color>
+			</PolyStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<StyleMap id="__managed_style_1DC99025F44366D7BC8F">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#__managed_style_1DC99025F44366D7BC8F_normal</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#__managed_style_1DC99025F44366D7BC8F_highlight</styleUrl>
+		</Pair>
+	</StyleMap>
+	<gx:CascadingStyle kml:id="__managed_style_06093D43074366D7BC89_normal">
+		<ex:extension>base64;EgIYAQ</ex:extension>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=1976d2&amp;id=2000&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ff2dc0fb</color>
+				<width>2.66667</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>40ffffff</color>
+			</PolyStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<StyleMap id="__managed_style_38BCF434214366D7BC8C">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#__managed_style_38BCF434214366D7BC8C_normal</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#__managed_style_38BCF434214366D7BC8C_highlight</styleUrl>
+		</Pair>
+	</StyleMap>
+	<gx:CascadingStyle kml:id="__managed_style_01E9DB13D14366D7BC8E_highlight">
+		<ex:extension>base64;EgIYAQ</ex:extension>
+		<Style>
+			<IconStyle>
+				<scale>1.2</scale>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=1976d2&amp;id=2000&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ffd27619</color>
+				<width>4</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>40ffffff</color>
+			</PolyStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<gx:CascadingStyle kml:id="__managed_style_1DC99025F44366D7BC8F_normal">
+		<ex:extension>base64;EgIYAQ</ex:extension>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=1976d2&amp;id=2000&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ff26a7ff</color>
+				<width>2.66667</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>00ffffff</color>
+			</PolyStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<Placemark id="023C5EC7CF4365C8D6DB">
+		<LookAt>
+			<longitude>75.2714638913361</longitude>
+			<latitude>19.86194833319188</latitude>
+			<altitude>555.4894216860637</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>8699.802775878925</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_1DC99025F44366D7BC8F</styleUrl>
+		<Polygon>
+			<outerBoundaryIs>
+				<LinearRing>
+					<coordinates>
+						75.27944389461125,19.87329716147056,0 75.28245815849553,19.87419979775637,0 75.28659540232725,19.87680996701169,0 75.28698708303165,19.87713236099569,0 75.28705102033777,19.87764156058859,0 75.28689064995014,19.87862232255001,0 75.28779426642762,19.87944050242997,0 75.28840887936249,19.88078457211781,0 75.28676451086362,19.88150011016332,0 75.2848774495321,19.88072495480678,0 75.28251278222878,19.87828812021846,0 75.27971458302854,19.88190113735454,0 75.27754535834794,19.88148066105287,0 75.27678645524661,19.88092442926339,0 75.27656120395817,19.88050041312363,0 75.27643979113907,19.87976663255001,0 75.27648266997738,19.87845234465457,0 75.27629532943173,19.87798875527492,0 75.27554869702283,19.87788944968289,0 75.27380854960747,19.87641144097284,0 75.27330949238895,19.87638208783494,0 75.27263132380121,19.87658857519084,0 75.27216518101946,19.87650444640796,0 75.26640317825407,19.87684120827117,0 75.26612561467022,19.87702752215439,0 75.2609748921824,19.87758808271893,0 75.25950577631562,19.87810617139757,0 75.25809576470787,19.87815210220699,0 75.25719738387725,19.87801066119274,0 75.25476476107077,19.87799374930847,0 75.25490111141296,19.87757641738809,0 75.25530921662278,19.87686484922042,0 75.2559215181406,19.87602400225674,0 75.25579587293493,19.87477356302127,0 75.25383549457706,19.8750593783888,0 75.25252903462108,19.87605914613793,0 75.25146083336587,19.87640419860584,0 75.24739364241263,19.87528187517639,0 75.24660851296079,19.87450596815391,0 75.24474923479488,19.87424953248038,0 75.24310304390303,19.87418515529091,0 75.24357355281624,19.87242285726484,0 75.24342989295779,19.87237805158598,0 75.24427022869358,19.87023165095464,0 75.2445385195502,19.8702053460833,0 75.2445637701547,19.86738526136681,0 75.24427108014666,19.8658441007765,0 75.24434643718166,19.86438474485945,0 75.24417930136269,19.86149079817618,0 75.24510168105232,19.85888100238808,0 75.24694666723234,19.84642667663488,0 75.2474405032284,19.84579377034327,0 75.24959127510222,19.84170053785819,0 75.24993627345809,19.84083495942142,0 75.24981630723701,19.83983187906361,0 75.25050542685914,19.83855881658319,0 75.2506926213662,19.83760742608399,0 75.25086544969282,19.83732104654131,0 75.25184098493683,19.83681144248894,0 75.25221525199746,19.83568244628902,0 75.25333733234206,19.83348038055087,0 75.25382460426037,19.83331673032361,0 75.25463202201496,19.83370746932676,0 75.2563443049378,19.83836608641602,0 75.25746787802656,19.8399483429119,0 75.2587483587145,19.84033100116627,0 75.26261896719195,19.83994175999009,0 75.26895378319327,19.84076653164061,0 75.27142784309459,19.84199942042568,0 75.27242870542707,19.84394004140654,0 75.27240156945263,19.84586576148677,0 75.272845531624,19.85050155117695,0 75.27281440935683,19.85066498045082,0 75.27284720929535,19.85074616447185,0 75.27170526551316,19.85104704194388,0 75.27040750456837,19.85371199795291,0 75.27539664375477,19.86996792643062,0 75.27944389461125,19.87329716147056,0 
+					</coordinates>
+				</LinearRing>
+			</outerBoundaryIs>
+		</Polygon>
+	</Placemark>
+	<Placemark id="015DA4939F4365CB6B76">
+		<name>National Highway </name>
+		<LookAt>
+			<longitude>75.26495388315355</longitude>
+			<latitude>19.84312682490127</latitude>
+			<altitude>549.0489496407334</altitude>
+			<heading>357.4932757337685</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>2510.39693735016</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_38BCF434214366D7BC8C</styleUrl>
+		<LineString>
+			<coordinates>
+				75.24465521356021,19.86754253463921,0 75.25109061174128,19.86542717638422,0 75.25261487843333,19.86463672769854,0 75.25377959535253,19.86348555816502,0 75.266904176746,19.84482982953157,0 75.26704775090164,19.84386585546145,0 75.26714104887472,19.84322670449533,0 75.26707628528173,19.8424825164809,0 75.26667720389034,19.84042331654384,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="0B97D312174365D68C5B">
+		<name>Internal Road</name>
+		<LookAt>
+			<longitude>75.25338307857679</longitude>
+			<latitude>19.85937117424355</latitude>
+			<altitude>554.9584666157573</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>1172.739708853624</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_06093D43074366D7BC89</styleUrl>
+		<LineString>
+			<coordinates>
+				75.24579556084699,19.85437854901421,0 75.24714909989086,19.85530142947001,0 75.24779364965865,19.85574823202403,0 75.24825724289818,19.85607020043301,0 75.25129333932907,19.85765977898081,0 75.25174134057423,19.85800477704148,0 75.25327735696416,19.85873823433429,0 75.25488611546794,19.85940364352492,0 75.25583322741291,19.85978511540755,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="0C54604C8A4365DDC653">
+		<name>Internal Road</name>
+		<LookAt>
+			<longitude>75.26566741610857</longitude>
+			<latitude>19.86437984901964</latitude>
+			<altitude>552.9619422257733</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>472.3688850574399</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_06093D43074366D7BC89</styleUrl>
+		<LineString>
+			<coordinates>
+				75.25664759974541,19.8601027800272,0 75.25713436925086,19.86029687247878,0 75.25756914976779,19.86045019162165,0 75.25803371213641,19.86057026621036,0 75.25831864857028,19.86065473629525,0 75.25935256855993,19.86087361903871,0 75.25979727854882,19.86099213376589,0 75.26020959520028,19.86111712066743,0 75.26069351962785,19.86134484129576,0 75.26122708419311,19.86156569238899,0 75.26149739463527,19.86167849095589,0 75.26195848051434,19.86186306391593,0 75.26268423984517,19.86218257374869,0 75.26308505131864,19.86230078545979,0 75.26325629966453,19.86236422559116,0 75.26335336278255,19.86238179858621,0 75.26398798641235,19.86255380467632,0 75.2645479171926,19.86267633106628,0 75.26470475227084,19.86273563537947,0 75.26485449084484,19.86285469358467,0 75.26492593049389,19.86290727732753,0 75.26503717678938,19.86308628693982,0 75.26506669687107,19.86315638844865,0 75.26509923342741,19.8633173102255,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="0F866BAA584365E0ED3E">
+		<name>Internal Road 3</name>
+		<LookAt>
+			<longitude>75.26122186114665</longitude>
+			<latitude>19.87595760200215</latitude>
+			<altitude>565.0306937363199</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>1285.415846643591</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_06093D43074366D7BC89</styleUrl>
+		<LineString>
+			<coordinates>
+				75.25614371470233,19.86066228043686,0 75.2566617871686,19.86155785262639,0 75.25783943733867,19.8638688665671,0 75.2585841741117,19.8652144777125,0 75.25935118827735,19.8667527018661,0 75.26057209979211,19.86908086499489,0 75.26146301428392,19.87075422626748,0 75.26157011204072,19.87225124157113,0 75.26158746899182,19.8737964130342,0 75.26165002032076,19.87579192570939,0 75.2613379917255,19.87759787667779,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="09E8B013AF4365E3FEC6">
+		<name>Man Made Lake</name>
+		<LookAt>
+			<longitude>75.26818842883362</longitude>
+			<latitude>19.87323676919685</latitude>
+			<altitude>559.8792244138214</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>445.1274644915248</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_06093D43074366D7BC89</styleUrl>
+		<Polygon>
+			<outerBoundaryIs>
+				<LinearRing>
+					<coordinates>
+						75.26823169716337,19.87308926221356,0 75.26821018205828,19.87274651214026,0 75.26854921952634,19.87272854173523,0 75.26906827796171,19.87271704956544,0 75.26910299479223,19.87297509129455,0 75.26901628473827,19.87303046442037,0 75.26823169716337,19.87308926221356,0 
+					</coordinates>
+				</LinearRing>
+			</outerBoundaryIs>
+		</Polygon>
+	</Placemark>
+	<Placemark id="0D947681C24365E64A80">
+		<name>Internal Road</name>
+		<LookAt>
+			<longitude>75.27539470399084</longitude>
+			<latitude>19.87680936285337</latitude>
+			<altitude>563.5425099732488</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>1141.502238382091</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_06093D43074366D7BC89</styleUrl>
+		<LineString>
+			<coordinates>
+				75.28027794279443,19.87356383507885,0 75.27838133569546,19.87513837814642,0 75.27730663295114,19.87602376761546,0 75.2753629991728,19.87769824815447,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="07107452D84365F18B2B">
+		<name>Internal Road</name>
+		<LookAt>
+			<longitude>75.25807775106064</longitude>
+			<latitude>19.87171971735739</latitude>
+			<altitude>558.0475528905741</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>673.8493458215817</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_06093D43074366D7BC89</styleUrl>
+		<LineString>
+			<coordinates>
+				75.26037758755407,19.87778736155844,0 75.26050401123685,19.87695117453119,0 75.26057103927727,19.87653767578741,0 75.26071604482054,19.87536390223638,0 75.26071027962826,19.87523276537446,0 75.26045203725215,19.87495273276316,0 75.25995632897379,19.87451529944013,0 75.25952099545036,19.87408835133132,0 75.25915263497738,19.87376516875637,0 75.25800545188572,19.87269136595846,0 75.25663507000105,19.87141412201415,0 75.25657921596584,19.87126234569105,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="0C4F0FE7564365F5F233">
+		<name>Internal Road</name>
+		<LookAt>
+			<longitude>75.24544959246779</longitude>
+			<latitude>19.87081770976068</latitude>
+			<altitude>583.6519984503503</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>646.8443367691361</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_06093D43074366D7BC89</styleUrl>
+		<LineString>
+			<coordinates>
+				75.24320711432161,19.8741741221699,0 75.24322403920172,19.87414049324293,0 75.24327511146865,19.8740236971842,0 75.2433397096658,19.87367362567683,0 75.24337386881693,19.87348848488912,0 75.24343177052181,19.87323579315399,0 75.24348665275276,19.87303371290143,0 75.24353294446173,19.87284468015058,0 75.24365924494745,19.87259459015059,0 75.24370595917938,19.8724806379268,0 75.24387412442555,19.87193949919203,0 75.2439856500136,19.87160388347447,0 75.24410484358192,19.87128867639089,0 75.24414198413844,19.87109854521838,0 75.24414205930508,19.87082086051624,0 75.24420500588921,19.87043992342606,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="01DE479F2A4365FB6100">
+		<name>Internal Road</name>
+		<LookAt>
+			<longitude>75.25556501443668</longitude>
+			<latitude>19.87035631190555</latitude>
+			<altitude>566.5450520172363</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>663.9512593045947</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_06093D43074366D7BC89</styleUrl>
+		<LineString>
+			<coordinates>
+				75.24422535318543,19.87038170743514,0 75.24535834605001,19.87041935836616,0 75.2454402402926,19.87053925238324,0 75.245566566516,19.87085253203128,0 75.24572747075089,19.87115998834909,0 75.24582163019286,19.87138837528494,0 75.24587560174979,19.87150288635247,0 75.24592517276992,19.87186351375992,0 75.24600630361654,19.8720070730312,0 75.24630222658048,19.87221528426604,0 75.2465635065623,19.87245961963415,0 75.24695792407834,19.87274694300709,0 75.24709746843301,19.87288289285026,0 75.24724134781593,19.87289142085059,0 75.247303910737,19.87285717267181,0 75.24754188965512,19.87284443596597,0 75.24788187672394,19.87287148455901,0 75.24811562255469,19.87295401408128,0 75.24838522570387,19.87304800574035,0 75.24852555287886,19.87308203221556,0 75.24872083958398,19.87300107148379,0 75.24888006478449,19.87293702258468,0 75.24900323030687,19.87299664406002,0 75.24900713239344,19.87328673137655,0 75.24920325938045,19.87344918511019,0 75.24937681066841,19.87362896246521,0 75.24949598283168,19.87371490835253,0 75.24961057205596,19.87386934709694,0 75.24967480624822,19.87393811026639,0 75.24981720277724,19.8739473388465,0 75.25004915515328,19.87377496423624,0 75.25056515752198,19.87349606561994,0 75.25073199143056,19.87342247778336,0 75.25129459514027,19.87312578040892,0 75.25180910371741,19.87291144230711,0 75.25215292938205,19.87276208526225,0 75.2524293502706,19.87273100295521,0 75.25255318007615,19.87270963117125,0 75.25277677853524,19.87264162458186,0 75.25291461310084,19.87255950891466,0 75.25306025040614,19.87237565085117,0 75.25339854312035,19.87218883411207,0 75.2535626730098,19.87180837980538,0 75.25374977660016,19.87176585822611,0 75.25399017002381,19.87167025792507,0 75.25420130136054,19.87157067357433,0 75.25450632048803,19.87140981534852,0 75.25482381406221,19.8711457643394,0 75.25492179225515,19.87099787186348,0 75.2550600454454,19.8708368631614,0 75.25517490034497,19.87060264743876,0 75.2552787492872,19.87047887136623,0 75.25557625275971,19.87011752274269,0 75.25577602469217,19.86992554107358,0 75.25609797342197,19.86978737961367,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="00F433B8534365FDB077">
+		<name>Internal Road</name>
+		<LookAt>
+			<longitude>75.25634996495199</longitude>
+			<latitude>19.86642377603441</latitude>
+			<altitude>564.1939210758388</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>486.1041158588341</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_06093D43074366D7BC89</styleUrl>
+		<LineString>
+			<coordinates>
+				75.25901514655108,19.86631431684168,0 75.25880845148129,19.86627554085507,0 75.25851733764348,19.86623722053706,0 75.25826296226991,19.866183607584,0 75.25801603204748,19.86610826482312,0 75.25784919752404,19.86606719938456,0 75.25765554298179,19.86604196573912,0 75.25749940669064,19.86606445222149,0 75.25733318434389,19.86601361692099,0 75.25684773540931,19.86588876125585,0 75.25654470779072,19.86581129692073,0 75.25601510056715,19.86568653619254,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="0F4625AC73436600DFD7">
+		<name>Cricket Ground</name>
+		<LookAt>
+			<longitude>75.25563233617959</longitude>
+			<latitude>19.86452378218092</latitude>
+			<altitude>572.9975368153956</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>319.0440357535044</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_2E9DAC38F64366D7BC8C</styleUrl>
+		<Polygon>
+			<outerBoundaryIs>
+				<LinearRing>
+					<coordinates>
+						75.25541084271488,19.86484048996177,0 75.2553783976177,19.86480012531445,0 75.25535031548557,19.86475696408261,0 75.25532686676476,19.86471142193251,0 75.25530827727927,19.86466393745995,0 75.25529472605599,19.86461496796636,0 75.25528634360064,19.86456498505473,0 75.25528321064084,19.86451447008782,0 75.2552853573487,19.86446390955238,0 75.25529276305024,19.86441379037401,0 75.25530535642451,19.86436459522778,0 75.25532301619045,19.86431679788985,0 75.25534557227483,19.86427085867472,0 75.25537280745026,19.86422722000214,0 75.25540445942708,19.86418630213638,0 75.25544022337948,19.86414849913885,0 75.25547975488102,19.86411417507309,0 75.25552267322175,19.86408366049861,0 75.25556856507458,19.86405724928746,0 75.25561698847589,19.86403519579402,0 75.25566747708184,19.8640177124055,0 75.25571954465956,19.86400496749648,0 75.25577268976981,19.8639970838074,0 75.25582640059613,19.86399413726251,0 75.25588015987391,19.86399615623864,0 75.2559334498719,19.86400312129194,0 75.25598575737831,19.86401496534515,0 75.25603657864323,19.86403157433356,0 75.25608542423012,19.86405278830352,0 75.25613182372928,19.86407840295292,0 75.25617533028814,19.86410817159867,0 75.25621552491479,19.86414180755245,0 75.25625202051297,19.86417898688163,0 75.25628446561015,19.86421935152895,0 75.25631254774228,19.86426251276079,0 75.25633599646309,19.86430805491089,0 75.25635458594859,19.86435553938345,0 75.25636813717186,19.86440450887704,0 75.25637651962721,19.86445449178867,0 75.25637965258701,19.86450500675558,0 75.25637750587916,19.86455556729102,0 75.25637010017762,19.86460568646939,0 75.25635750680334,19.86465488161562,0 75.25633984703741,19.86470267895355,0 75.25631729095302,19.86474861816868,0 75.2562900557776,19.86479225684126,0 75.25625840380077,19.86483317470702,0 75.25622263984837,19.86487097770455,0 75.25618310834683,19.86490530177031,0 75.25614019000611,19.86493581634478,0 75.25609429815327,19.86496222755594,0 75.25604587475196,19.86498428104938,0 75.25599538614601,19.8650017644379,0 75.2559433185683,19.86501450934692,0 75.25589017345804,19.86502239303599,0 75.25583646263172,19.86502533958089,0 75.25578270335394,19.86502332060476,0 75.25572941335595,19.86501635555146,0 75.25567710584954,19.86500451149825,0 75.25562628458462,19.86498790250984,0 75.25557743899773,19.86496668853988,0 75.25553103949858,19.86494107389048,0 75.25548753293971,19.86491130524473,0 75.25544733831306,19.86487766929095,0 75.25541084271488,19.86484048996177,0 
+					</coordinates>
+				</LinearRing>
+			</outerBoundaryIs>
+		</Polygon>
+	</Placemark>
+	<Placemark id="0E4DE1135B43660327C1">
+		<name>Internal Road</name>
+		<LookAt>
+			<longitude>75.25663091270447</longitude>
+			<latitude>19.86460831022565</latitude>
+			<altitude>562.071365085692</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>467.5086351820937</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_06093D43074366D7BC89</styleUrl>
+		<LineString>
+			<coordinates>
+				75.25792597408527,19.8640504339989,0 75.25772824009654,19.86411283770066,0 75.25702564851728,19.86427129479589,0 75.25637974085147,19.86441523973481,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="0713C781AB436606158F">
+		<name>Internal Road</name>
+		<LookAt>
+			<longitude>75.262302173417</longitude>
+			<latitude>19.85745989999097</latitude>
+			<altitude>550.3081953929449</altitude>
+			<heading>34.01717855970653</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>1332.819043695781</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_06093D43074366D7BC89</styleUrl>
+		<LineString>
+			<coordinates>
+				75.25721027384792,19.85210094408599,0 75.25835016589097,19.85286680813253,0 75.25952553340076,19.85364962425463,0 75.25999675589304,19.85394843251841,0 75.26092836964349,19.85455049640454,0 75.2618577802909,19.85519429280801,0 75.26481298098625,19.8571804137901,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="090F6FABDE43660A2B6E">
+		<name>Nagar Highway</name>
+		<LookAt>
+			<longitude>75.26382131094225</longitude>
+			<latitude>19.84788293955468</latitude>
+			<altitude>545.744687166434</altitude>
+			<heading>34.01896028682766</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>763.8023042648275</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_06093D43074366D7BC89</styleUrl>
+		<LineString>
+			<coordinates>
+				75.2522652369412,19.83565418302073,0 75.25240348138401,19.83580272432959,0 75.25295560839186,19.83653838557788,0 75.25353508606754,19.83729425479812,0 75.25390247716805,19.83778535818283,0 75.25446996443519,19.83857893575312,0 75.25483667511703,19.83900106272401,0 75.25556957320697,19.83981713518538,0 75.25587780446131,19.84008538111805,0 75.25665027699706,19.84077735118551,0 75.25797767077715,19.84172516679815,0 75.25865476937133,19.84222506254257,0 75.25995022129412,19.84316714710861,0 75.26153368131249,19.84424659690106,0 75.26316967660725,19.84524749709998,0 75.26461845041301,19.84617242490341,0 75.26482413067431,19.84634803020029,0 75.26553482870314,19.84676070672282,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="05EB5B98A343660BCD88">
+		<name>Internal Road</name>
+		<LookAt>
+			<longitude>75.26103648460075</longitude>
+			<latitude>19.84917310114382</latitude>
+			<altitude>549.7513274044043</altitude>
+			<heading>34.01829264071956</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>567.9861706530211</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_06093D43074366D7BC89</styleUrl>
+		<LineString>
+			<coordinates>
+				75.26170617579061,19.85048380928381,0 75.26144480417416,19.85005982509556,0 75.26133032944307,19.84988699005621,0 75.26118108325083,19.84969206138402,0 75.2611264817379,19.84961579595964,0 75.26069256158561,19.84932256931257,0 75.26035091077429,19.84907267205714,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="0EB350DB1443660EEE41">
+		<name>Internal Road</name>
+		<LookAt>
+			<longitude>75.25440800987569</longitude>
+			<latitude>19.85165160627146</latitude>
+			<altitude>554.5850917443815</altitude>
+			<heading>28.64402426529849</heading>
+			<tilt>4.707199361158457</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>984.4377529542546</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_06093D43074366D7BC89</styleUrl>
+		<LineString>
+			<coordinates>
+				75.25866821041522,19.85589123051332,0 75.25667797059592,19.85468061136864,0 75.25652712425511,19.85459248668994,0 75.25596889792072,19.85525415325242,0 75.25462386251149,19.85434748801504,0 75.25409542024353,19.85504077568036,0 75.2525310414259,19.8540027666657,0 75.25187723677624,19.85358703976832,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="0A6CF4DD0743661187A8">
+		<name>Playground</name>
+		<LookAt>
+			<longitude>75.25831427493347</longitude>
+			<latitude>19.84955398123086</latitude>
+			<altitude>545.8031503846498</altitude>
+			<heading>28.6449707935879</heading>
+			<tilt>4.706849200585046</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>509.8607380058093</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_0B55DAB3154366D7BC8C</styleUrl>
+		<Polygon>
+			<outerBoundaryIs>
+				<LinearRing>
+					<coordinates>
+						75.25810378366741,19.84919152643177,0 75.25805703763842,19.84915928799757,0 75.25802421181713,19.8490270448269,0 75.2581678606721,19.84893909353394,0 75.25862224809268,19.84835287809986,0 75.25870533763323,19.848332078449,0 75.25878224644585,19.84834005023212,0 75.25886045087498,19.8484026794426,0 75.25906614094268,19.84851485349075,0 75.25921701899773,19.84867584540605,0 75.25922290759858,19.8488041047554,0 75.25901969080546,19.84915752341658,0 75.25869843933981,19.84961144809014,0 75.25810378366741,19.84919152643177,0 
+					</coordinates>
+				</LinearRing>
+			</outerBoundaryIs>
+		</Polygon>
+	</Placemark>
+	<Placemark id="0B356BFDF54366137D3C">
+		<name>Educational Institue</name>
+		<LookAt>
+			<longitude>75.25893272939572</longitude>
+			<latitude>19.84969578582963</latitude>
+			<altitude>547.3448700521981</altitude>
+			<heading>28.64486869141872</heading>
+			<tilt>4.706650685908134</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>240.8122906152857</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_1C55922CFB4366D7BC8C</styleUrl>
+		<Polygon>
+			<outerBoundaryIs>
+				<LinearRing>
+					<coordinates>
+						75.25925278514192,19.8495538832183,0 75.25916764044372,19.84949168426051,0 75.2591487141284,19.84945676128768,0 75.25919155679911,19.84940443525607,0 75.25929977280899,19.84947017847598,0 75.2593028838818,19.84949734841497,0 75.25925278514192,19.8495538832183,0 
+					</coordinates>
+				</LinearRing>
+			</outerBoundaryIs>
+		</Polygon>
+	</Placemark>
+	<Placemark id="04CE5A910C436616032C">
+		<name>Internal Road</name>
+		<LookAt>
+			<longitude>75.25853943152661</longitude>
+			<latitude>19.85211009287053</latitude>
+			<altitude>549.7679585923967</altitude>
+			<heading>28.64476675922707</heading>
+			<tilt>4.706715223657476</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>328.281560688738</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_06093D43074366D7BC89</styleUrl>
+		<LineString>
+			<coordinates>
+				75.26168975451043,19.84708861614659,0 75.26119233923512,19.84771434949338,0 75.26096104651143,19.8480400965893,0 75.26064492916974,19.84844055544839,0 75.26025416718804,19.84895659396172,0 75.25992290624298,19.84937475951359,0 75.25989755733812,19.84944972974141,0 75.25981624625777,19.84957690044518,0 75.25972598971131,19.84970458652958,0 75.25949884506139,19.84996986762247,0 75.25924100078933,19.85035116026197,0 75.25895421192871,19.85071765254477,0 75.25882383175671,19.85077764746144,0 75.25880906070449,19.85087880413799,0 75.25878179469441,19.85097211300785,0 75.25868820168809,19.85108962405244,0 75.25863893623902,19.85118450381036,0 75.25830199471677,19.85171612219009,0 75.25813981703659,19.85199147954588,0 75.25782425682419,19.85250913073692,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="06950A997F4366188083">
+		<name>Interal Road</name>
+		<LookAt>
+			<longitude>75.2597341415339</longitude>
+			<latitude>19.85185140255348</latitude>
+			<altitude>550.3090907338187</altitude>
+			<heading>28.64529526557337</heading>
+			<tilt>4.706835732522099</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>491.6089347723755</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_06093D43074366D7BC89</styleUrl>
+		<LineString>
+			<coordinates>
+				75.26076555103595,19.85128513611671,0 75.26063698146147,19.85130512871553,0 75.26055687046568,19.85136410338047,0 75.26035320559832,19.85160060540316,0 75.25983063364946,19.85221553963656,0 75.25962722880257,19.85241799677905,0 75.25953167183826,19.8524125483149,0 75.25936705311459,19.85229807278799,0 75.25899675742808,19.85204130926245,0 75.25864510006251,19.85183123481853,0 75.25834313210858,19.85163048328709,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="0166E620A443663F6761">
+		<name>Internal Road</name>
+		<LookAt>
+			<longitude>75.25972831101721</longitude>
+			<latitude>19.85093268822466</latitude>
+			<altitude>550.2439867967001</altitude>
+			<heading>32.79288184175638</heading>
+			<tilt>11.05119017194206</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>496.7487528511992</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_06093D43074366D7BC89</styleUrl>
+		<LineString>
+			<coordinates>
+				75.2598372727112,19.85221594382375,0 75.25945796155797,19.85196082134501,0 75.25943959667264,19.85187973277031,0 75.25970669169246,19.85157388016837,0 75.25977045623617,19.85147558777603,0 75.25969185482241,19.85077795395838,0 75.25964956663921,19.8501808894726,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="05A4AABC9F43664045E0">
+		<name>Internal Road</name>
+		<LookAt>
+			<longitude>75.25975454741602</longitude>
+			<latitude>19.85091868865837</latitude>
+			<altitude>550.2572106696333</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>467.6118682096421</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_06093D43074366D7BC89</styleUrl>
+		<LineString>
+			<coordinates>
+				75.25965359511626,19.85019045242849,0 75.25975128981683,19.85017187149344,0 75.26058649250598,19.85016139029396,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="0C039CA6EE436641209C">
+		<name>Internal Road</name>
+		<LookAt>
+			<longitude>75.26023250637117</longitude>
+			<latitude>19.84931769752914</latitude>
+			<altitude>549.2677896734693</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>317.9382093104505</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_06093D43074366D7BC89</styleUrl>
+		<LineString>
+			<coordinates>
+				75.26057597772736,19.84924159050179,0 75.26067716013097,19.84917949253838,0 75.26081595177818,19.84910284283457,0 75.26089446403114,19.84896746616263,0 75.26101839534651,19.84876589069097,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="0280CED22F4366420C31">
+		<name>Internal Road</name>
+		<LookAt>
+			<longitude>75.26096104631746</longitude>
+			<latitude>19.84928603444621</latitude>
+			<altitude>550.3273653032944</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>316.8786221781193</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_06093D43074366D7BC89</styleUrl>
+		<LineString>
+			<coordinates>
+				75.26196797749111,19.84908380317647,0 75.26167813934056,19.84907694075676,0 75.26139571495969,19.84909146940836,0 75.26113935306547,19.84909399192373,0 75.2610865558334,19.84907529957612,0 75.26104689944589,19.84910848206941,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="0729FB53D243664325D4">
+		<name>Internal Road</name>
+		<LookAt>
+			<longitude>75.2608670944537</longitude>
+			<latitude>19.84894248147945</latitude>
+			<altitude>548.6409158949135</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>308.9936028759257</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_06093D43074366D7BC89</styleUrl>
+		<LineString>
+			<coordinates>
+				75.26070447967905,19.84858676190689,0 75.26089280146331,19.84872738307925,0 75.26123270141544,19.84876400170688,0 75.2613075056292,19.84871172883896,0 75.26134357232473,19.84865559055486,0 75.26157081280012,19.84862912797557,0 75.26160314798737,19.84862097063645,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="06496D48B643664435F4">
+		<name>Internal Road</name>
+		<LookAt>
+			<longitude>75.26055411438385</longitude>
+			<latitude>19.8479211870545</latitude>
+			<altitude>549.436119264989</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>308.1984257970907</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_06093D43074366D7BC89</styleUrl>
+		<LineString>
+			<coordinates>
+				75.25970144043761,19.84898075614741,0 75.25983015248832,19.84883639699495,0 75.25998324937422,19.84862308986738,0 75.26016547767694,19.84839466388706,0 75.26025112606516,19.84828963647631,0 75.26055811988654,19.84785199869935,0 75.26067118955895,19.84770945468467,0 75.26081523597317,19.84752431573522,0 75.26090868129934,19.84737849177026,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="0AB9E2817743665EBCFC">
+		<name>River</name>
+		<LookAt>
+			<longitude>75.25961795686975</longitude>
+			<latitude>19.84508764250486</latitude>
+			<altitude>0</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>4615.000418304071</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_01E9DB13D14366D7BC8E</styleUrl>
+		<LineString>
+			<coordinates>
+				75.27237922757709,19.84602727713791,0 75.27180348807124,19.84554597838206,0 75.2718994002857,19.84440277750439,0 75.27164347321363,19.84283840733793,0 75.27132361278332,19.84199606364919,0 75.27068392980827,19.84148467131688,0 75.27023616446378,19.84157496313511,0 75.26950055148242,19.8413945077975,0 75.26860502322661,19.84130431264482,0 75.2679653613874,19.84082299249259,0 75.26700573182714,19.84058251518063,0 75.26483093818742,19.84010127945981,0 75.26396743598198,19.84034197929648,0 75.26246429533722,19.83983059966656,0 75.26208051876908,19.83946960769778,0 75.26080126537775,19.83998104178768,0 75.2582747391327,19.84043229013108,0 75.25763511162715,19.84034203428928,0 75.25661171378228,19.83962001377796,0 75.2558761534756,19.83868740301775,0 75.25562032749986,19.8367018515363,0 75.25504467857395,19.83567895769485,0 75.25485280058206,19.83453572226128,0 75.25456497616891,19.83402426191157,0 75.25437309030492,19.83360305818535,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="0F517D575B436662251F">
+		<name>Internal Road</name>
+		<LookAt>
+			<longitude>75.26385063826066</longitude>
+			<latitude>19.86740092393807</latitude>
+			<altitude>550.850142337893</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>1119.029979726038</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_06093D43074366D7BC89</styleUrl>
+		<LineString>
+			<coordinates>
+				75.26161475061296,19.87377498313609,0 75.26188386775864,19.87382576985161,0 75.26215334773671,19.873789932159,0 75.26243597720833,19.87367383232898,0 75.26251298053566,19.87360169400228,0 75.26269002021355,19.87362344339501,0 75.26297583171572,19.87333459961307,0 75.2630756536754,19.87324063552294,0 75.26342853791867,19.87309612696907,0 75.2634610973805,19.87290074011708,0 75.2634228737398,19.87269821171588,0 75.26321739946663,19.87245875681445,0 75.26312728827777,19.87214627563282,0 75.26326875881426,19.87146286178258,0 75.26333095095647,19.87107786903525,0 75.26310746933028,19.87078328197569,0 75.26282953227975,19.87066708063265,0 75.26261348958559,19.87044184542975,0 75.26259096713927,19.8702669721372,0 75.26270781539274,19.87014986956718,0 75.26306320687819,19.869968313672,0 75.26356577385918,19.86975015947752,0 75.2641105184007,19.86955886075848,0 75.26441246160577,19.86945691619243,0 75.26461040899548,19.86932060470317,0 75.26487712062638,19.86910487465012,0 75.26488434641698,19.86884197196258,0 75.2646572236186,19.86870906404119,0 75.26459804251941,19.86852575030391,0 75.26464872810384,19.86809961737469,0 75.26470295921243,19.86772111148485,0 75.26494059178057,19.86729308710165,0 75.26506491226949,19.86693643447318,0 75.265109260375,19.86641509168778,0 75.26515641951373,19.86631273110759,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="014B6232C94366640D8F">
+		<name>Temple</name>
+		<LookAt>
+			<longitude>75.26433358620572</longitude>
+			<latitude>19.86556979602779</latitude>
+			<altitude>557.1421117326724</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>344.375390356181</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_18841044BB4366D7BC8E</styleUrl>
+		<Polygon>
+			<outerBoundaryIs>
+				<LinearRing>
+					<coordinates>
+						75.26486341545082,19.86508338485302,0 75.26485119847305,19.86499977222658,0 75.2650295681306,19.86497261497693,0 75.26503688437539,19.86505666023051,0 75.26486341545082,19.86508338485302,0 
+					</coordinates>
+				</LinearRing>
+			</outerBoundaryIs>
+		</Polygon>
+	</Placemark>
+	<Placemark id="0E48BB47AC436664AA7B">
+		<name>Temple</name>
+		<LookAt>
+			<longitude>75.26404807488554</longitude>
+			<latitude>19.8657639234336</latitude>
+			<altitude>557.8646722553359</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>109.3526322849721</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_18841044BB4366D7BC8E</styleUrl>
+		<Polygon>
+			<outerBoundaryIs>
+				<LinearRing>
+					<coordinates>
+						75.26414043914859,19.86564020802142,0 75.26417842176394,19.86563794780269,0 75.26417615023264,19.86569140159929,0 75.26413219536961,19.86569140163512,0 75.26414043914859,19.86564020802142,0 
+					</coordinates>
+				</LinearRing>
+			</outerBoundaryIs>
+		</Polygon>
+	</Placemark>
+	<Placemark id="0AAA6C4F304366655D6C">
+		<name>Internal Road</name>
+		<LookAt>
+			<longitude>75.26015211044989</longitude>
+			<latitude>19.86632649803823</latitude>
+			<altitude>556.0562405349532</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>798.1985106875072</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_06093D43074366D7BC89</styleUrl>
+		<LineString>
+			<coordinates>
+				75.26130524452608,19.8655701883153,0 75.25968827089923,19.86578249958648,0 75.25907602839109,19.8645631853615,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="09F6ECE28E436665BF4C">
+		<name>Internal Road</name>
+		<LookAt>
+			<longitude>75.26015211044989</longitude>
+			<latitude>19.86632649803823</latitude>
+			<altitude>556.0562405349532</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>798.1985106875072</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_06093D43074366D7BC89</styleUrl>
+		<LineString>
+			<coordinates>
+				75.25935133819446,19.86472805507462,0 75.25854946025976,19.86511574234908,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="0E75183FA04366664641">
+		<name>Internal Road</name>
+		<LookAt>
+			<longitude>75.25933110283016</longitude>
+			<latitude>19.8644895575067</latitude>
+			<altitude>557.2978410961761</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>929.4692947606381</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_06093D43074366D7BC89</styleUrl>
+		<LineString>
+			<coordinates>
+				75.25975744663791,19.8639321374196,0 75.26187625625356,19.86357974040884,0 75.26204985204149,19.86354356941739,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="0DA2DE355743666A4F3F">
+		<name>Hospital</name>
+		<LookAt>
+			<longitude>75.25747454492614</longitude>
+			<latitude>19.84830248907503</latitude>
+			<altitude>549.404775089988</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>456.625917889105</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_1C55922CFB4366D7BC8C</styleUrl>
+		<Polygon>
+			<outerBoundaryIs>
+				<LinearRing>
+					<coordinates>
+						75.25806072134823,19.8477488958947,0 75.25793124082405,19.84765589955234,0 75.25812162977444,19.8474111465674,0 75.25820961519734,19.84745089501853,0 75.25821878786567,19.84752574680198,0 75.2582031543906,19.84756724787554,0 75.25806072134823,19.8477488958947,0 
+					</coordinates>
+				</LinearRing>
+			</outerBoundaryIs>
+		</Polygon>
+	</Placemark>
+	<Placemark id="0565CC5A6E43666C0076">
+		<name>Play Ground</name>
+		<LookAt>
+			<longitude>75.25631008990936</longitude>
+			<latitude>19.84564955854181</latitude>
+			<altitude>546.055170994156</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>1414.202641038137</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_2E9DAC38F64366D7BC8C</styleUrl>
+		<Polygon>
+			<outerBoundaryIs>
+				<LinearRing>
+					<coordinates>
+						75.25729172308239,19.84419298227726,0 75.25734048874288,19.84372266228369,0 75.25743899590978,19.84372202313963,0 75.2575274239806,19.84347256767795,0 75.25752795907007,19.84327760303778,0 75.25786288405968,19.84307270587303,0 75.2586747671042,19.84337220195467,0 75.25878126462018,19.84347498698162,0 75.25875208667182,19.8436684973607,0 75.25875278263914,19.84388016837747,0 75.25867577219269,19.84418376893277,0 75.25834213666545,19.84456227774992,0 75.25820411995991,19.84466415481484,0 75.25792824763322,19.84468326990692,0 75.25729172308239,19.84419298227726,0 
+					</coordinates>
+				</LinearRing>
+			</outerBoundaryIs>
+		</Polygon>
+	</Placemark>
+	<Placemark id="01FCB879DB43666CF9FB">
+		<name>School</name>
+		<LookAt>
+			<longitude>75.25002631938776</longitude>
+			<latitude>19.85320934135174</latitude>
+			<altitude>565.0203141427248</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>1395.237524006807</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_2E9DAC38F64366D7BC8C</styleUrl>
+		<Polygon>
+			<outerBoundaryIs>
+				<LinearRing>
+					<coordinates>
+						75.24978355904791,19.85215215643095,0 75.24904329860254,19.85213139905721,0 75.2490631913024,19.85148219013854,0 75.24992918812299,19.85144839003675,0 75.24978355904791,19.85215215643095,0 
+					</coordinates>
+				</LinearRing>
+			</outerBoundaryIs>
+		</Polygon>
+	</Placemark>
+	<Placemark id="07249263D543666DAD71">
+		<name>Man Made Lake</name>
+		<LookAt>
+			<longitude>75.25059604900349</longitude>
+			<latitude>19.85865661406991</latitude>
+			<altitude>557.0384847580819</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>353.3157089348243</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_079F267A1C4366D7BC8F</styleUrl>
+		<Polygon>
+			<outerBoundaryIs>
+				<LinearRing>
+					<coordinates>
+						75.25058625877229,19.85853518243238,0 75.25042297557398,19.85823303739087,0 75.25042793942541,19.8581965963427,0 75.2506033535345,19.85810069012202,0 75.25072029798783,19.85806371766809,0 75.25076183947895,19.85809537355279,0 75.25089208061563,19.85835344925221,0 75.25090435161579,19.85839023280019,0 75.25058625877229,19.85853518243238,0 
+					</coordinates>
+				</LinearRing>
+			</outerBoundaryIs>
+		</Polygon>
+	</Placemark>
+	<Placemark id="0EAD45B27743666F73AF">
+		<name>Internal Road</name>
+		<LookAt>
+			<longitude>75.25197617996334</longitude>
+			<latitude>19.8583738177882</latitude>
+			<altitude>554.2683980741951</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>356.0858028999064</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_06093D43074366D7BC89</styleUrl>
+		<LineString>
+			<coordinates>
+				75.25111044057157,19.86172569645644,0 75.25127988807802,19.86163690039669,0 75.25130648003291,19.86160734643954,0 75.25135220861138,19.86155757592067,0 75.2514635734331,19.86148467201183,0 75.25155039906197,19.86140077119064,0 75.25157524851868,19.86134771695966,0 75.25156736640977,19.86119499664485,0 75.25156173577547,19.86094312995581,0 75.25153844300814,19.86057045515165,0 75.25151902368839,19.86004273753242,0 75.25151411772131,19.85989299284401,0 75.25150170755984,19.85966750097024,0 75.25144306906178,19.8595848092747,0 75.2513230872963,19.85954088697497,0 75.25125106160496,19.85909310018865,0 75.25122849313868,19.85835270424712,0 75.25142945361412,19.85786478793186,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="0729544EE3436674B958">
+		<name>Intrernal Road</name>
+		<LookAt>
+			<longitude>75.26834059557564</longitude>
+			<latitude>19.85682738626405</latitude>
+			<altitude>550.0831887225213</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>1187.557704386709</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_06093D43074366D7BC89</styleUrl>
+		<LineString>
+			<coordinates>
+				75.26561640245245,19.85774949787174,0 75.26779807147959,19.85453307927879,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="0D008E639A436675E094">
+		<name>Internal Road</name>
+		<LookAt>
+			<longitude>75.26763379000349</longitude>
+			<latitude>19.85841869321009</latitude>
+			<altitude>551.4568493203486</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>589.4305027774681</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_06093D43074366D7BC89</styleUrl>
+		<LineString>
+			<coordinates>
+				75.27179981606029,19.8586919433891,0 75.27109252165111,19.8590793202533,0 75.27003884287518,19.85968775285779,0 75.2694063024127,19.86002369193173,0 75.26923604049347,19.86007325653918,0 75.26897168597199,19.86004382567121,0 75.26842683768258,19.85967154901576,0 75.26771743807096,19.85918686568683,0 75.26646197159512,19.85837357248328,0 75.26628830551053,19.85823794426276,0 75.26569241731798,19.85782255679568,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="0139CAC9774366771F59">
+		<name>Internal Road</name>
+		<LookAt>
+			<longitude>75.26453174587164</longitude>
+			<latitude>19.85374562763326</latitude>
+			<altitude>548.0635192927251</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>681.2374837487006</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_06093D43074366D7BC89</styleUrl>
+		<LineString>
+			<coordinates>
+				75.26769651411733,19.85916927472877,0 75.26821164356917,19.85842089973755,0 75.26863059830723,19.85785486106183,0 75.26894249535383,19.85747290692636,0 75.26956080138832,19.85655654714582,0 75.26988617930257,19.85602555173671,0 75.26986766716212,19.85592857937254,0 75.26919961245882,19.85544550849625,0 75.26773385017158,19.85441128925898,0 75.26616220550892,19.85343623321452,0 75.26592229505238,19.85337875049968,0 75.26506270568908,19.85332452498666,0 75.2649338354569,19.85330180798767,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="00A117AF954366A07C96">
+		<name>Play Ground</name>
+		<LookAt>
+			<longitude>75.25162435713089</longitude>
+			<latitude>19.84155684332477</latitude>
+			<altitude>550.0506467746239</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>1423.716952864925</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_2E9DAC38F64366D7BC8C</styleUrl>
+		<Polygon>
+			<outerBoundaryIs>
+				<LinearRing>
+					<coordinates>
+						75.25063750510344,19.83924774169784,0 75.25112065653961,19.83888355355253,0 75.25176226326968,19.83920564957787,0 75.25194979615812,19.83952762106802,0 75.25187912358335,19.84013467026766,0 75.25148315909449,19.84007315664403,0 75.25102181382077,19.84018316698931,0 75.2505936985618,19.83971883093661,0 75.25063750510344,19.83924774169784,0 
+					</coordinates>
+				</LinearRing>
+			</outerBoundaryIs>
+		</Polygon>
+	</Placemark>
+	<Placemark id="007971A6914366A3DD9F">
+		<name>Internal Road</name>
+		<LookAt>
+			<longitude>75.25583475038789</longitude>
+			<latitude>19.84042024157233</latitude>
+			<altitude>544.9922786702335</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>35</gx:fovy>
+			<range>753.4744123453129</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_06093D43074366D7BC89</styleUrl>
+		<LineString>
+			<coordinates>
+				75.24886982372293,19.85637788472146,0 75.249123630261,19.85555846958637,0 75.24930702833655,19.85447668243969,0 75.24940470925971,19.85416296687898,0 75.24951831813611,19.85362680961806,0 75.24973044580759,19.85303314118299,0 75.24991176666663,19.85239773716701,0 75.25013312287408,19.85112625452346,0 75.25033842691188,19.85029779408231,0 75.25039939238196,19.84999214438625,0 75.25078351299891,19.84858449580316,0 75.25109109983137,19.84786742154431,0 75.25120648689938,19.84741952630687,0 75.25151619579491,19.84649671572815,0 75.25158823033398,19.8463602448736,0 75.25181054767292,19.84565975827545,0 75.25229768090493,19.8445815997835,0 75.25238847909841,19.84436951815951,0 75.25246563731031,19.8442179345622,0 75.25270757089156,19.84357894840553,0 75.25282981146678,19.84298758054267,0 75.25296753772041,19.84255875455665,0 75.25334607579779,19.84157103640994,0 75.25388093264735,19.84058765686948,0 75.25404703813228,19.84007337166793,0 75.25414138602922,19.83983822911495,0 75.2540997752281,19.83977944190232,0 75.2542824773772,19.83928470371762,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+</Document>
+</kml>

@@ -1,0 +1,12 @@
+# CSMRDA KMZ validation report
+- Placemarks: 311 | features in GeoJSON: 311
+- Geometry: Counter({'Polygon': 267, 'MultiPolygon': 44}) (rings/holes preserved)
+- Invalid geometries (Shapely): 0 | empty: 0 | representative point outside polygon: 0
+- Distinct village names: 294 (15 names repeat: Chitegaon, Itawa, Warzadi, Borwadi, Naigaon, Girnera, Malkapur, Chincholi, Mahamadpur, Ibrahimpur, Balapur, Hirapur, Sultanpur, Anatapur, Rampuri). No feature removed; all keyed by unique 18-digit source code (unique: 311).
+- Name mismatch between two name columns: Shivni
+- Talukas: {'Paithan': 43, 'Chhatrapati Sambhajinagar': 141, 'Gangapur': 67, 'Khuldabad': 41, 'Phulambri': 19}
+- Extent W,S,E,N: (75.0798249, 19.5542737, 75.5818448, 20.128616)
+- Areas computed in EPSG:32643; coordinates rounded to 7 decimals (~1 cm). Source geometry otherwise unmodified.
+- Source column COL..79DEEC has 'Yes' for 19 villages; meaning is unlabelled, not assumed to be the survey shortlist.
+- Taluka/region outlines are unions of village polygons (derived), not official boundaries.
+- Planning-map overlay in KMZ is approximate (aligned by label points); needs GCP georeferencing in QGIS.

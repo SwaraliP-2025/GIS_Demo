@@ -1,0 +1,38 @@
+{
+  "type": "FeatureCollection",
+  "name": "village_amrut_ext_template",
+  "properties": {
+    "schema": {
+      "required_portal_layer": "road|water|green|pole|utility|hospital|landmark|gunthewari|layout|open_plot|permission|unauthorized|govt_land|zone|nh_connect|bus_stop|other",
+      "fields": [
+        "layer",
+        "Code",
+        "Class",
+        "Sub_Class",
+        "Name",
+        "Details",
+        "gat_no",
+        "survey_no",
+        "use",
+        "floors",
+        "status",
+        "area_ha",
+        "length_km",
+        "owner_type",
+        "source",
+        "source_date",
+        "verified_by",
+        "is_demo",
+        "is_traced",
+        "standard_version",
+        "road_class",
+        "road_material",
+        "road_width",
+        "green_type",
+        "mh_road_class"
+      ]
+    },
+    "summary": {}
+  },
+  "features": []
+}

@@ -1,0 +1,41 @@
+{
+  "275150413702378500": {
+    "officials": {
+      "sarpanch": "Mrs. Shakuntala Lalchand Kasure",
+      "upsarpanch": null,
+      "gram_sevak": "Mrs. Shital Tryambakrao Umap",
+      "talathi": null,
+      "circle_officer": null,
+      "administrator": null,
+      "term_from": null,
+      "term_to": null,
+      "source": "eGramSwaraj — Know Your Panchayat",
+      "source_date": null
+    },
+    "constituencies": {
+      "vidhan_sabha": null,
+      "lok_sabha": null,
+      "source": null,
+      "source_date": null
+    },
+    "codes": {
+      "lgd": "170329",
+      "census": "275150413702378500"
+    },
+    "cadastral": {
+      "revenue_village": null,
+      "mauza": null,
+      "total_gats": null,
+      "gat_list_url": null,
+      "seventwelve_status": null,
+      "gaothan_ha": null,
+      "source": "Mahabhunakasha / Land Records — not loaded",
+      "source_date": null
+    },
+    "data_quality_notes": [
+      "Portal households field (5) inconsistent with tap-water (3,850) and toilet (2,560) counts — verify with GP records.",
+      "eGramSwaraj portal area unit “6.0” is not the GIS polygon area (~15.04 km² / ~1,502 ha).",
+      "ST/OBC/General breakdown on portal may not match Census 2011 ST count (472 vs portal ST 3,159 — review before statutory use)."
+    ]
+  }
+}

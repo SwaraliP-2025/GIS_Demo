@@ -1,0 +1,242 @@
+{
+  "type": "FeatureCollection",
+  "name": "Tisgaon_Khuldabad_demo_layers",
+  "properties": {
+    "village": "Tisgaon",
+    "taluka": "Khuldabad",
+    "census_code": "275150413802489370",
+    "lgd_code": "548937",
+    "summary": {
+      "water_ha": 4.2,
+      "water_pct": 1.4,
+      "green_ha": 28.5,
+      "green_pct": 9.3,
+      "road_km": {
+        "ODR": 2.4,
+        "VR": 1.1
+      },
+      "layouts_total": 0,
+      "open_plots": 1,
+      "unauthorized_cases": 1,
+      "gunthewari": {
+        "done": 0,
+        "in_process": 0,
+        "applied": 1,
+        "not_applied": 0
+      },
+      "permissions": {
+        "granted": 0,
+        "pending": 1
+      },
+      "govt_land_ha": 0.6
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "kh-water-0",
+      "properties": {
+        "layer": "water",
+        "name": "Village tank (demo)",
+        "area_ha": 4.2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.189529,
+              20.141837999999996
+            ],
+            [
+              75.19192899999999,
+              20.141837999999996
+            ],
+            [
+              75.19192899999999,
+              20.143638
+            ],
+            [
+              75.189529,
+              20.143638
+            ],
+            [
+              75.189529,
+              20.141837999999996
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "kh-green-0",
+      "properties": {
+        "layer": "green",
+        "name": "Hill scrub / trees (demo)",
+        "area_ha": 28.5
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.184929,
+              20.144038
+            ],
+            [
+              75.188529,
+              20.144038
+            ],
+            [
+              75.188529,
+              20.146438
+            ],
+            [
+              75.184929,
+              20.146438
+            ],
+            [
+              75.184929,
+              20.144038
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "kh-road-0",
+      "properties": {
+        "layer": "road",
+        "road_class": "ODR",
+        "name": "ODR to Khuldabad",
+        "surface": "paved"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            75.185729,
+            20.143738
+          ],
+          [
+            75.192729,
+            20.144237999999998
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "kh-road-1",
+      "properties": {
+        "layer": "road",
+        "road_class": "VR",
+        "name": "Internal village road",
+        "surface": "unpaved"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            75.188729,
+            20.141738
+          ],
+          [
+            75.19072899999999,
+            20.144738
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "kh-nh",
+      "properties": {
+        "layer": "nh_connect",
+        "name": "NH link toward Aurangabad (demo)",
+        "distance_km": 18
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.192229,
+          20.142737999999998
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "kh-pole",
+      "properties": {
+        "layer": "pole",
+        "name": "Electric pole KH-3",
+        "facility_type": "LT",
+        "detail": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.18772899999999,
+          20.143738
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "kh-hosp",
+      "properties": {
+        "layer": "hospital",
+        "name": "Outreach health point",
+        "facility_type": "demo",
+        "detail": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.189729,
+          20.144538
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "kh-gun",
+      "properties": {
+        "layer": "gunthewari",
+        "name": "Gunthewari belt (demo)",
+        "gunthewari_status": "applied",
+        "applications": 12,
+        "regularized": 0
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.188229,
+              20.141237999999998
+            ],
+            [
+              75.19122899999999,
+              20.141237999999998
+            ],
+            [
+              75.19122899999999,
+              20.143238
+            ],
+            [
+              75.188229,
+              20.143238
+            ],
+            [
+              75.188229,
+              20.141237999999998
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

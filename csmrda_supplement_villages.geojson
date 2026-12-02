@@ -1,0 +1,52 @@
+{
+  "type": "FeatureCollection",
+  "name": "CSMRDA_supplement_villages",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "CSMRDA_SUPP_TISGAON_KH",
+      "properties": {
+        "name": "Tisgaon",
+        "village_name": "Tisgaon",
+        "village_name_caps": "TISGAON",
+        "taluka": "Khuldabad",
+        "district": "Chhatrapati Sambhajinagar",
+        "census_code": "275150413802489370",
+        "lgd_code": "548937",
+        "pincode": "431102",
+        "area_ha_census2011": 307,
+        "boundary_note": "Indicative polygon from Census 2011 centroid + area — confirm with CSMRDA annexure / MRSAC before statutory use",
+        "serial_no": "",
+        "flag": "No",
+        "source": "CSMRDA supplement (was missing from KMZ 311 export)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.18034640898215,
+              20.135868158341747
+            ],
+            [
+              75.19711159101784,
+              20.135868158341747
+            ],
+            [
+              75.19711159101784,
+              20.15160784165825
+            ],
+            [
+              75.18034640898215,
+              20.15160784165825
+            ],
+            [
+              75.18034640898215,
+              20.135868158341747
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

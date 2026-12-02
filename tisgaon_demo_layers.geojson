@@ -1,0 +1,1091 @@
+{
+  "type": "FeatureCollection",
+  "name": "Tisgaon_demo_layers",
+  "properties": {
+    "village": "Tisgaon",
+    "taluka": "Chhatrapati Sambhajinagar",
+    "census_code": "275150413702378500",
+    "demo_note": "Roads & water polygons/lines: illustrative demo drawn near Tisgaon boundary for UI — NOT traced from Google Maps or PWD. Replace via My Maps KML export or MRSAC. Place pins: Google Maps links from GP.",
+    "road_water_source": "Generated demo LineStrings/Polygons in this file (road-0..3, water-0..2, etc.) — align with your traced My Maps when supplied.",
+    "place_pin_source": "Point coordinates resolved from user-supplied maps.app.goo.gl links (temples, hospital, CSC, etc.).",
+    "summary": {
+      "water_ha": 63.2,
+      "water_pct": 4.2,
+      "green_ha": 278.3,
+      "green_pct": 18.5,
+      "road_km": {
+        "NH": 2.1,
+        "MDR": 4.8,
+        "ODR": 6.2,
+        "VR": 9.5
+      },
+      "layouts_total": 2,
+      "open_plots": 2,
+      "unauthorized_cases": 3,
+      "gunthewari": {
+        "done": 1,
+        "in_process": 1,
+        "applied": 1,
+        "not_applied": 0
+      },
+      "permissions": {
+        "granted": 1,
+        "pending": 1
+      },
+      "govt_land_ha": 2.4
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "water-0",
+      "properties": {
+        "layer": "water",
+        "name": "Shivaji Talav",
+        "area_ha": 8.0
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.24861719417478,
+              19.869473373786406
+            ],
+            [
+              75.2566171941748,
+              19.869473373786406
+            ],
+            [
+              75.2566171941748,
+              19.875473373786406
+            ],
+            [
+              75.24861719417478,
+              19.875473373786406
+            ],
+            [
+              75.24861719417478,
+              19.869473373786406
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "water-1",
+      "properties": {
+        "layer": "water",
+        "name": "Mali Wadi Tank",
+        "area_ha": 15.2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.27861719417479,
+              19.846473373786406
+            ],
+            [
+              75.2866171941748,
+              19.846473373786406
+            ],
+            [
+              75.2866171941748,
+              19.852473373786406
+            ],
+            [
+              75.27861719417479,
+              19.852473373786406
+            ],
+            [
+              75.27861719417479,
+              19.846473373786406
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "water-2",
+      "properties": {
+        "layer": "water",
+        "name": "Bandhara",
+        "area_ha": 22.4
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.26561719417478,
+              19.883473373786405
+            ],
+            [
+              75.27361719417479,
+              19.883473373786405
+            ],
+            [
+              75.27361719417479,
+              19.889473373786405
+            ],
+            [
+              75.26561719417478,
+              19.889473373786405
+            ],
+            [
+              75.26561719417478,
+              19.883473373786405
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "green-0",
+      "properties": {
+        "layer": "green",
+        "name": "Orchard block A",
+        "area_ha": 45
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.2626171941748,
+              19.845473373786405
+            ],
+            [
+              75.2866171941748,
+              19.845473373786405
+            ],
+            [
+              75.2866171941748,
+              19.863473373786405
+            ],
+            [
+              75.2626171941748,
+              19.863473373786405
+            ],
+            [
+              75.2626171941748,
+              19.845473373786405
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "green-1",
+      "properties": {
+        "layer": "green",
+        "name": "Scrub north",
+        "area_ha": 80
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.2476171941748,
+              19.853473373786404
+            ],
+            [
+              75.2716171941748,
+              19.853473373786404
+            ],
+            [
+              75.2716171941748,
+              19.871473373786404
+            ],
+            [
+              75.2476171941748,
+              19.871473373786404
+            ],
+            [
+              75.2476171941748,
+              19.853473373786404
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "green-2",
+      "properties": {
+        "layer": "green",
+        "name": "Village grove",
+        "area_ha": 115
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.2326171941748,
+              19.861473373786403
+            ],
+            [
+              75.2566171941748,
+              19.861473373786403
+            ],
+            [
+              75.2566171941748,
+              19.879473373786404
+            ],
+            [
+              75.2326171941748,
+              19.879473373786404
+            ],
+            [
+              75.2326171941748,
+              19.861473373786403
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "road-0",
+      "properties": {
+        "layer": "road",
+        "road_class": "NH",
+        "name": "NH-753F link (demo segment)",
+        "surface": "paved",
+        "road_material": "bituminous",
+        "road_width": "wide"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            75.2446171941748,
+            19.864473373786407
+          ],
+          [
+            75.2896171941748,
+            19.866473373786405
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "road-1",
+      "properties": {
+        "layer": "road",
+        "road_class": "MDR",
+        "name": "MDR to Sillod",
+        "surface": "paved",
+        "road_material": "bituminous",
+        "road_width": "wide"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            75.24961719417479,
+            19.844473373786407
+          ],
+          [
+            75.2746171941748,
+            19.879473373786407
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "road-2",
+      "properties": {
+        "layer": "road",
+        "road_class": "ODR",
+        "name": "ODR — Gramin route",
+        "surface": "paved",
+        "road_material": "bituminous",
+        "road_width": "medium"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            75.26961719417478,
+            19.846473373786406
+          ],
+          [
+            75.28261719417479,
+            19.874473373786408
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "road-3",
+      "properties": {
+        "layer": "road",
+        "road_class": "VR",
+        "name": "Village internal (kachcha)",
+        "surface": "unpaved",
+        "road_material": "kaccha",
+        "road_width": "narrow"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            75.2566171941748,
+            19.869473373786406
+          ],
+          [
+            75.26661719417478,
+            19.876473373786407
+          ],
+          [
+            75.27661719417479,
+            19.872473373786406
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "nh-connect",
+      "properties": {
+        "layer": "nh_connect",
+        "name": "NH-753F interchange (demo)",
+        "distance_km": 1.2
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.2866171941748,
+          19.865473373786408
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "pt-pole-0",
+      "properties": {
+        "layer": "pole",
+        "name": "Electric pole CP-14",
+        "facility_type": "HT feeder",
+        "detail": "insulated"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.25461719417478,
+          19.859473373786408
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "pt-pole-1",
+      "properties": {
+        "layer": "pole",
+        "name": "Electric pole CP-27",
+        "facility_type": "LT distribution",
+        "detail": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.26061719417478,
+          19.86347337378641
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "pt-hospital-2",
+      "properties": {
+        "layer": "hospital",
+        "name": "Waluj Hospital (near Tisgaon)",
+        "facility_type": "Hospital",
+        "poi_type": "hospital",
+        "detail": "Google Maps pin",
+        "gmaps_url": "https://maps.app.goo.gl/MkBVWmvFsbwLeikF7"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.263708,
+          19.849624
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "pt-utility-4",
+      "properties": {
+        "layer": "utility",
+        "name": "Water ATM",
+        "facility_type": "Drinking water",
+        "detail": "3 taps"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.27861719417479,
+          19.875473373786406
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "pt-land-csc",
+      "properties": {
+        "layer": "landmark",
+        "name": "Village Service Center",
+        "facility_type": "Gram Sevak Kendra / CSC",
+        "poi_type": "civic",
+        "detail": "GP LGD 170329",
+        "gmaps_url": "https://maps.app.goo.gl/EQTcgc3afFrGHQPe7"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.263948,
+          19.8640215
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "pt-land-ground",
+      "properties": {
+        "layer": "landmark",
+        "name": "Tisgaon Ground",
+        "facility_type": "Public ground",
+        "poi_type": "civic",
+        "detail": "Google Maps pin",
+        "gmaps_url": "https://maps.app.goo.gl/hpXQeQhDX7YhTB8FA"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.2757873,
+          19.8629648
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "pt-land-kavdya",
+      "properties": {
+        "layer": "landmark",
+        "name": "Khavdya Dongar",
+        "facility_type": "Hill / landmark",
+        "poi_type": "hill",
+        "detail": "Tisgaon",
+        "gmaps_url": "https://maps.app.goo.gl/gyQDZ3qc3zUFiwGv8"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.2491815,
+          19.8687273
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "pt-land-masjid",
+      "properties": {
+        "layer": "landmark",
+        "name": "Jama Masjid",
+        "facility_type": "Mosque",
+        "poi_type": "mosque",
+        "detail": "Tisgaon",
+        "gmaps_url": "https://www.google.com/maps/place/Jama+Masjid+Tisgaon+Aurngabad/@19.8653924,75.2615779,17z/data=!4m12!1m5!3m4!2zMTnCsDUxJzUyLjEiTiA3NcKwMTUnNTIuNiJF!8m2!3d19.864473!4d75.264617!3m5!1s0x3bdb991a052c63ab:0x9d6476157eb498da!8m2!3d19.8663596!4d75.2636852!16s%2Fg%2F11gxh34c6g?entry=ttu",
+        "gmaps_short_url": "https://maps.app.goo.gl/1bVW7YxjrmJy7KeS6",
+        "google_cid_hex": "0x3bdb991a052c63ab:0x9d6476157eb498da",
+        "pano_lat": 19.8663596,
+        "pano_lng": 75.2636852,
+        "pano_alt_lat": 19.864473,
+        "pano_alt_lng": 75.264617,
+        "gmaps_inline": true,
+        "gmaps_embed_src": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3752.398396211178!2d75.26157790667358!3d19.865392449782146!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bdb991a052c63ab%3A0x9d6476157eb498da!2sJama%20Masjid%20Tisgaon%20Aurngabad!5e0!3m2!1sen!2sin!4v1796110547046!5m2!1sen!2sin",
+        "gmaps_embed_src_street": "https://maps.google.com/maps?layer=c&cbll=19.8663596,75.2636852&cbp=0,181.36,0,0,0&output=svembed",
+        "gmaps_pano_url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=19.8663596,75.2636852",
+        "default_gmaps_mode": "street"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.2636852,
+          19.8663596
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "pt-land-hanuman",
+      "properties": {
+        "layer": "landmark",
+        "name": "Hanuman Mandir",
+        "facility_type": "Hindu temple",
+        "poi_type": "temple",
+        "detail": "Tisgaon — Street View at mandir approach",
+        "gmaps_url": "https://www.google.com/maps/place/Hanuman+Mandir/@19.86512,75.2646249,552a,75y,102.57h,92.67t/data=!3m7!1e1!3m5!1slAr8h3F0eJITbCJDVr4bwg!2e0!3m5!1s0x3bdb99b1130f5563:0x6717f4bad074e77d!8m2!3d19.8650052!4d75.2649447!16s%2Fg%2F11g0mf9mt0?entry=ttu",
+        "gmaps_short_url": "https://www.google.com/maps/place/Hanuman+Mandir/@19.8650052,75.2649447,17z",
+        "google_cid_hex": "0x3bdb99b1130f5563:0x6717f4bad074e77d",
+        "streetview_panoid": "lAr8h3F0eJITbCJDVr4bwg",
+        "pano_lat": 19.86512,
+        "pano_lng": 75.2646249,
+        "pano_heading": 102.57,
+        "pano_alt_lat": 19.8650052,
+        "pano_alt_lng": 75.2649447,
+        "gmaps_inline": true,
+        "gmaps_embed_src": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3752.412211178!2d75.2649447!3d19.8650052!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bdb99b1130f5563%3A0x6717f4bad074e77d!2sHanuman%20Mandir!5e0!3m2!1sen!2sin!4v1796110547046!5m2!1sen!2sin",
+        "gmaps_embed_src_street": "https://maps.google.com/maps?layer=c&cbll=19.86512,75.2646249&cbp=0,102.57,0,0,0&output=svembed",
+        "gmaps_pano_url": "https://www.google.com/maps/@19.86512,75.2646249,0a,102.57y,90t/data=!3m7!1e1!3m5!1slAr8h3F0eJITbCJDVr4bwg!2e0!6m2!1s0x3bdb99b1130f5563:0x6717f4bad074e77d!2sHanuman%20Mandir",
+        "default_gmaps_mode": "street"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.2649447,
+          19.8650052
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "pt-land-someshwar",
+      "properties": {
+        "layer": "landmark",
+        "name": "Shri Someshwar Mahadev Mandir",
+        "facility_type": "Hindu temple",
+        "poi_type": "temple",
+        "detail": "Tisgaon",
+        "gmaps_url": "https://maps.app.goo.gl/kawbB4QzWLts8xV3A"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.2812291,
+          19.8750005
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "pt-land-shiv-mahadev",
+      "properties": {
+        "layer": "landmark",
+        "name": "Shiv Mahadev Mandir",
+        "facility_type": "Hindu temple",
+        "poi_type": "temple",
+        "detail": "Tisgaon",
+        "gmaps_url": "https://maps.app.goo.gl/Es9AMnoHBd67jm2k7"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.2664237,
+          19.8730698
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "pt-land-mumba-devi",
+      "properties": {
+        "layer": "landmark",
+        "name": "Shri Mumba Devi Mandir",
+        "facility_type": "Hindu temple",
+        "poi_type": "temple",
+        "detail": "Tisgaon",
+        "gmaps_url": "https://maps.app.goo.gl/2fxM6vzhk1rG7gud8"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.2648525,
+          19.8676884
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "pt-utility-6",
+      "properties": {
+        "layer": "utility",
+        "name": "Anganwadi AW-3",
+        "facility_type": "ICDS",
+        "detail": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.29061719417479,
+          19.88347337378641
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "poly-open_plot-Open plot — ",
+      "properties": {
+        "layer": "open_plot",
+        "name": "Open plot — Gat 145/2",
+        "gut_no": "145/2",
+        "status": "vacant",
+        "area_ha": 0.8
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.2476171941748,
+              19.871473373786404
+            ],
+            [
+              75.25761719417478,
+              19.871473373786404
+            ],
+            [
+              75.25761719417478,
+              19.879473373786407
+            ],
+            [
+              75.2476171941748,
+              19.879473373786407
+            ],
+            [
+              75.2476171941748,
+              19.871473373786404
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "poly-open_plot-Open plot — ",
+      "properties": {
+        "layer": "open_plot",
+        "name": "Open plot — Gat 210",
+        "gut_no": "210",
+        "status": "vacant",
+        "area_ha": 1.1
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.27361719417479,
+              19.851473373786405
+            ],
+            [
+              75.28361719417478,
+              19.851473373786405
+            ],
+            [
+              75.28361719417478,
+              19.859473373786408
+            ],
+            [
+              75.27361719417479,
+              19.859473373786408
+            ],
+            [
+              75.27361719417479,
+              19.851473373786405
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "poly-layout-Approved lay",
+      "properties": {
+        "layer": "layout",
+        "name": "Approved layout — Green Valley (demo)",
+        "layouts_count": 1,
+        "plots": 48,
+        "status": "approved"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.2546171941748,
+              19.846473373786406
+            ],
+            [
+              75.26461719417479,
+              19.846473373786406
+            ],
+            [
+              75.26461719417479,
+              19.85447337378641
+            ],
+            [
+              75.2546171941748,
+              19.85447337378641
+            ],
+            [
+              75.2546171941748,
+              19.846473373786406
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "poly-layout-Layout schem",
+      "properties": {
+        "layer": "layout",
+        "name": "Layout scheme B (in process)",
+        "layouts_count": 1,
+        "plots": 32,
+        "status": "in_process"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.26761719417479,
+              19.876473373786403
+            ],
+            [
+              75.27761719417478,
+              19.876473373786403
+            ],
+            [
+              75.27761719417478,
+              19.884473373786406
+            ],
+            [
+              75.26761719417479,
+              19.884473373786406
+            ],
+            [
+              75.26761719417479,
+              19.876473373786403
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "poly-unauthorized-Unauthorized",
+      "properties": {
+        "layer": "unauthorized",
+        "name": "Unauthorized structure cluster (demo)",
+        "cases": 3,
+        "status": "notice_served"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.27661719417479,
+              19.867473373786407
+            ],
+            [
+              75.28661719417478,
+              19.867473373786407
+            ],
+            [
+              75.28661719417478,
+              19.87547337378641
+            ],
+            [
+              75.27661719417479,
+              19.87547337378641
+            ],
+            [
+              75.27661719417479,
+              19.867473373786407
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "poly-gunthewari-Gunthewari s",
+      "properties": {
+        "layer": "gunthewari",
+        "name": "Gunthewari sector A",
+        "gunthewari_status": "done",
+        "applications": 120,
+        "regularized": 118
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.24361719417479,
+              19.856473373786404
+            ],
+            [
+              75.25361719417478,
+              19.856473373786404
+            ],
+            [
+              75.25361719417478,
+              19.864473373786407
+            ],
+            [
+              75.24361719417479,
+              19.864473373786407
+            ],
+            [
+              75.24361719417479,
+              19.856473373786404
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "poly-gunthewari-Gunthewari s",
+      "properties": {
+        "layer": "gunthewari",
+        "name": "Gunthewari sector B",
+        "gunthewari_status": "in_process",
+        "applications": 45,
+        "regularized": 12
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.2626171941748,
+              19.872473373786406
+            ],
+            [
+              75.27261719417479,
+              19.872473373786406
+            ],
+            [
+              75.27261719417479,
+              19.88047337378641
+            ],
+            [
+              75.2626171941748,
+              19.88047337378641
+            ],
+            [
+              75.2626171941748,
+              19.872473373786406
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "poly-gunthewari-Gunthewari s",
+      "properties": {
+        "layer": "gunthewari",
+        "name": "Gunthewari sector C",
+        "gunthewari_status": "applied",
+        "applications": 28,
+        "regularized": 0
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.27061719417479,
+              19.844473373786407
+            ],
+            [
+              75.28061719417478,
+              19.844473373786407
+            ],
+            [
+              75.28061719417478,
+              19.85247337378641
+            ],
+            [
+              75.27061719417479,
+              19.85247337378641
+            ],
+            [
+              75.27061719417479,
+              19.844473373786407
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "poly-permission-Building per",
+      "properties": {
+        "layer": "permission",
+        "name": "Building permission granted — plot 12",
+        "permission_status": "granted",
+        "gut_no": "89/12"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.2516171941748,
+              19.878473373786406
+            ],
+            [
+              75.26161719417479,
+              19.878473373786406
+            ],
+            [
+              75.26161719417479,
+              19.88647337378641
+            ],
+            [
+              75.2516171941748,
+              19.88647337378641
+            ],
+            [
+              75.2516171941748,
+              19.878473373786406
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "poly-permission-Building per",
+      "properties": {
+        "layer": "permission",
+        "name": "Building permission pending — plot 8",
+        "permission_status": "pending",
+        "gut_no": "90/8"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.2746171941748,
+              19.873473373786407
+            ],
+            [
+              75.28461719417479,
+              19.873473373786407
+            ],
+            [
+              75.28461719417479,
+              19.88147337378641
+            ],
+            [
+              75.2746171941748,
+              19.88147337378641
+            ],
+            [
+              75.2746171941748,
+              19.873473373786407
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "poly-govt_land-Government l",
+      "properties": {
+        "layer": "govt_land",
+        "name": "Government land parcel (demo)",
+        "gut_no": "Gov-7",
+        "area_ha": 2.4,
+        "tenure": "state"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.2486171941748,
+              19.843473373786406
+            ],
+            [
+              75.25861719417479,
+              19.843473373786406
+            ],
+            [
+              75.25861719417479,
+              19.85147337378641
+            ],
+            [
+              75.2486171941748,
+              19.85147337378641
+            ],
+            [
+              75.2486171941748,
+              19.843473373786406
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "poly-zone-Zone — resid",
+      "properties": {
+        "layer": "zone",
+        "name": "Zone — residential (draft DP)",
+        "zone_code": "R1",
+        "zone_plan_ref": "CSMRDA draft 2024"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.2656171941748,
+              19.854473373786405
+            ],
+            [
+              75.27561719417479,
+              19.854473373786405
+            ],
+            [
+              75.27561719417479,
+              19.862473373786408
+            ],
+            [
+              75.2656171941748,
+              19.862473373786408
+            ],
+            [
+              75.2656171941748,
+              19.854473373786405
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
