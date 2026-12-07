@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Sample</name>
+    <Placemark>
+      <name>Sample point</name>
+      <Point>
+        <coordinates>75.2491,19.8530,0</coordinates>
+      </Point>
+    </Placemark>
+  </Document>
+</kml>

@@ -1,0 +1,25 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "sample-plot-1",
+      "properties": {
+        "name": "Demo plot",
+        "gat_no": "58/2"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [75.2488, 19.8532],
+            [75.2494, 19.8532],
+            [75.2494, 19.8527],
+            [75.2488, 19.8527],
+            [75.2488, 19.8532]
+          ]
+        ]
+      }
+    }
+  ]
+}
