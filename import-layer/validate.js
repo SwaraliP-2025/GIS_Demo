@@ -1,4 +1,5 @@
 import { looksLikeWgs84, samplePositionsFromFC } from './reproject.js';
+import { PLAN_PDF_URL } from './constants.js';
 
 /**
  * @param {import('geojson').FeatureCollection} fc
@@ -136,7 +137,7 @@ export function enrichImportedFeatures(fc, filename, userId) {
       floors: '',
       built_up_area: '',
       plot_area: '',
-      plan_file_url: '',
+      plan_file_url: PLAN_PDF_URL,
       remarks: '',
       approved_by: '',
       updated_by: userId,

@@ -1,3 +1,114 @@
+const STATUS_TEXT = {
+  sanctioned: /(?:sanction(?:ed|s)?|approved|permission(?:\s+granted)?|granted|permit(?:ted)?|valid)/i,
+  gunthewari: /(?:gunthewari|gunth(?:e)?wari|gunthwari|gunthewari|in[\s_-]*process)/i,
+  unauthorised: /(?:unauthori(?:s|z)ed|illegal|violation|rejected|not[\s_-]*approved)/i,
+  pending: /(?:pending|proposed|under[\s_-]*(?:review|process)|awaiting)/i,
+};
+
+const STATUS_COLORS = {
+  sanctioned: ['#27ae60', '#008000', '#00ff00', '#2ecc71'],
+  gunthewari: ['#f1c40f', '#ffff00', '#ffd700', '#f4d03f'],
+  unauthorised: ['#e74c3c', '#ff0000', '#c0392b', '#e74c3c'],
+  pending: ['#95a5a6', '#808080', '#a9a9a9', '#7f8c8d'],
+};
+
+const GAT_ALIASES = [
+  'gat_no',
+  'gat_number',
+  'gut_no',
+  'gut_number',
+  'survey_no',
+  'survey_number',
+  'survey',
+  'cts_no',
+  'cts_number',
+  'plot_no',
+  'plot_number',
+];
+
+function normalKey(value) {
+  return String(value || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+}
+
+function statusFromText(value) {
+  const text = String(value || '').trim();
+  if (!text) return '';
+  for (const status of ['sanctioned', 'gunthewari', 'unauthorised', 'pending']) {
+    if (STATUS_TEXT[status].test(text)) return status;
+  }
+  return '';
+}
+
+function normalizeHex(value) {
+  const match = String(value || '').trim().match(/^#?([0-9a-f]{6})$/i);
+  return match ? `#${match[1].toLowerCase()}` : '';
+}
+
+function statusFromColor(value) {
+  const color = normalizeHex(value);
+  if (!color) return '';
+  for (const [status, colors] of Object.entries(STATUS_COLORS)) {
+    if (colors.includes(color)) return status;
+  }
+  return '';
+}
+
+/**
+ * Infer status from KML category text before falling back to its fill colour.
+ * @param {Record<string, unknown>} props
+ */
+export function inferStatusFromKmlProperties(props = {}) {
+  const entries = Object.entries(props);
+  const categoryKeys = new Set([
+    'category',
+    'classification',
+    'type',
+    'permission_status',
+    'gunthewari_status',
+  ]);
+  for (const [key, value] of entries) {
+    if (categoryKeys.has(normalKey(key))) {
+      const status = statusFromText(value);
+      if (status) return status;
+    }
+  }
+  for (const [key, value] of entries) {
+    if (normalKey(key) === 'status') {
+      const status = statusFromText(value);
+      if (status) return status;
+    }
+  }
+  for (const [key, value] of entries) {
+    if (['name', 'description', 'remarks', 'title'].includes(normalKey(key))) {
+      const status = statusFromText(value);
+      if (status) return status;
+    }
+  }
+  for (const [key, value] of entries) {
+    if (['fill_color', 'fill', 'stroke_color', 'stroke'].includes(normalKey(key))) {
+      const status = statusFromColor(value);
+      if (status) return status;
+    }
+  }
+  return '';
+}
+
+/**
+ * Preserve source attributes and expose common KML gut/survey-number aliases
+ * through the portal's gat_no field.
+ * @param {Record<string, unknown>} props
+ */
+export function normalizeKmlProperties(props = {}) {
+  const normalized = { ...props };
+  const entries = Object.entries(normalized);
+  if (!String(normalized.gat_no || '').trim()) {
+    const alias = entries.find(([key]) => GAT_ALIASES.includes(normalKey(key)));
+    if (alias && String(alias[1] ?? '').trim()) normalized.gat_no = alias[1];
+  }
+  normalized.status = inferStatusFromKmlProperties(normalized) || normalized.status || 'pending';
+  return normalized;
+}
+
 /**
  * @param {string} kmlText
  * @returns {import('geojson').FeatureCollection}
@@ -13,6 +124,9 @@ export function kmlToGeoJSON(kmlText) {
   const gj = toGeoJSON.kml(doc);
   if (!gj || gj.type !== 'FeatureCollection') {
     return { type: 'FeatureCollection', features: gj?.type === 'Feature' ? [gj] : [] };
+  }
+  for (const feature of gj.features || []) {
+    feature.properties = normalizeKmlProperties(feature.properties || {});
   }
   return gj;
 }

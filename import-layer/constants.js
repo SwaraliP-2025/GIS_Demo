@@ -34,6 +34,8 @@ export const ATTRIBUTE_FIELDS = [
 
 export const DEFAULT_EPSG_SUGGEST = 'EPSG:32643';
 
+export const PLAN_PDF_URL = 'http://127.0.0.1:3927/api/plan-pdf';
+
 export const ACCEPT_EXT =
   '.geojson,.json,.kml,.kmz,.zip,.dxf,.shp';
 

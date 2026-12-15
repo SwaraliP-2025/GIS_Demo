@@ -13,6 +13,7 @@ const dataDir = path.join(__dirname, 'data');
 const layersFile = path.join(dataDir, 'layers.json');
 const auditFile = path.join(dataDir, 'audit.json');
 const gdbWorker = path.join(__dirname, 'gdb_worker.py');
+const planPdfFile = 'E:\\Drive E Data\\MIPL Docs\\CSMRDA\\GIS\\1786876296_AMRDA-25-110620_R0.pdf_9_50DSE_Sign.pdfSign.pdf';
 const execFileAsync = promisify(execFile);
 const gdbSessions = new Map();
 const GDB_SESSION_TTL_MS = 60 * 60 * 1000;
@@ -53,6 +54,10 @@ app.use(cors());
 app.use(express.json({ limit: '200mb' }));
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, store: 'json' }));
+
+app.get('/api/plan-pdf', (_req, res) => {
+  res.sendFile(planPdfFile);
+});
 
 app.post(
   '/api/gdb/sessions',

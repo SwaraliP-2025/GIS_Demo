@@ -15,7 +15,12 @@ import {
   similarityFromControlPoints,
   transformFeatureCollectionSimilarity,
 } from './georeference.js';
-import { DEFAULT_EPSG_SUGGEST, styleForStatus, ATTRIBUTE_FIELDS } from './constants.js';
+import {
+  DEFAULT_EPSG_SUGGEST,
+  PLAN_PDF_URL,
+  styleForStatus,
+  ATTRIBUTE_FIELDS,
+} from './constants.js';
 import {
   saveLayer,
   listLayers,
@@ -226,6 +231,9 @@ export function initImportLayers(opts) {
       .imp-gdb-attr{padding:4px 0;border-bottom:1px solid var(--line,#d5d9d4);overflow-wrap:anywhere}
       .imp-gdb-attr dt{font-weight:700}
       .imp-gdb-attr dd{margin:2px 0 0;white-space:pre-wrap}
+      .imp-plan-pdf{margin-top:12px}
+      .imp-plan-pdf iframe{display:block;width:100%;height:360px;border:1px solid var(--line,#d5d9d4);border-radius:5px;background:#fff}
+      .imp-plan-pdf a{display:inline-block;margin-top:6px}
       @media(max-width:520px){.imp-image-bounds{grid-template-columns:1fr}}
     `;
     document.head.appendChild(style);
@@ -955,7 +963,7 @@ export function initImportLayers(opts) {
     const col = styleForStatus(st).color;
     return `<div class="imp-popup">
       <span class="imp-badge" style="background:${col}">${esc(st)}</span>
-      <div>Gat: ${esc(props.gat_no || '—')} · Permit: ${esc(props.permit_no || '—')}</div>
+      <div>Gat / survey no.: ${esc(props.gat_no || '—')} · Permit: ${esc(props.permit_no || '—')}</div>
       <div>Owner: ${esc(props.owner_name || '—')}</div>
       <div>Plot / built-up: ${esc(props.plot_area || '—')} / ${esc(props.built_up_area || '—')}</div>
       <button type="button" class="g imp-view-det" data-imp-det="1">View details</button>
@@ -963,6 +971,7 @@ export function initImportLayers(opts) {
   }
 
   function wireFeatureClick(layer, layerId, feature) {
+    if (isLayoutFeature(feature.properties || {})) return;
     layer.on('click', (e) => {
       L.DomEvent.stopPropagation(e);
       const f = feature;
@@ -974,6 +983,18 @@ export function initImportLayers(opts) {
         if (det) det.onclick = () => showAttrPanel(layerId, f, true);
       }, 0);
     });
+  }
+
+  function isLayoutFeature(props) {
+    const text = [
+      props.category,
+      props.Category,
+      props.classification,
+      props.type,
+      props.name,
+      props.description,
+    ].map((value) => String(value || '')).join(' ');
+    return /\b(?:layout|site\s*boundary|area\s*boundary|overall\s*area)\b/i.test(text);
   }
 
   function showAttrPanel(layerId, feature, editAll) {
@@ -1013,6 +1034,13 @@ export function initImportLayers(opts) {
     html += `<button type="button" class="b" id="imp-save-feat">Save feature</button>`;
     if (editAll) html += `<button type="button" class="g" id="imp-bulk-status">Bulk status (whole layer)</button>`;
     host.innerHTML = html;
+    const planUrl = p.plan_file_url || PLAN_PDF_URL;
+    host.insertAdjacentHTML('beforeend', `
+      <section class="imp-plan-pdf">
+        <h4>Plan document</h4>
+        <iframe src="${esc(planUrl)}" title="Plan PDF"></iframe>
+        <a href="${esc(planUrl)}" target="_blank" rel="noopener">Open PDF in a new tab</a>
+      </section>`);
 
     document.getElementById('imp-save-feat').onclick = () => saveFeatureProps(layerId, feature.id);
     const bulk = document.getElementById('imp-bulk-status');

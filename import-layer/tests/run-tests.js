@@ -2,6 +2,10 @@ import assert from 'assert';
 import { similarityFromControlPoints, transformFeatureCollectionSimilarity } from '../georeference.js';
 import { parsePrj, looksLikeWgs84, samplePositionsFromFC } from '../reproject.js';
 import { summarizeFeatureCollection, parseGeoJSONText, checkOutsideBoundary } from '../validate.js';
+import {
+  inferStatusFromKmlProperties,
+  normalizeKmlProperties,
+} from '../kmlToGeoJSON.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -87,6 +91,21 @@ test('looksLikeWgs84 rejects local dxf coords', () => {
     [150, 250],
   ];
   assert.equal(looksLikeWgs84(pts), false);
+});
+
+test('KML category overrides pending and maps survey aliases', () => {
+  const props = normalizeKmlProperties({
+    status: 'pending',
+    Category: 'Sanctioned',
+    'Gut Number': '58/2',
+  });
+  assert.equal(props.status, 'sanctioned');
+  assert.equal(props.gat_no, '58/2');
+});
+
+test('KML fill colour assigns status', () => {
+  assert.equal(inferStatusFromKmlProperties({ 'fill-color': '#f1c40f' }), 'gunthewari');
+  assert.equal(inferStatusFromKmlProperties({ 'fill-color': '#e74c3c' }), 'unauthorised');
 });
 
 if (process.exitCode) process.exit(process.exitCode);
