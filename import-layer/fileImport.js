@@ -5,8 +5,8 @@ import { parsePrj, reprojectFeatureCollection } from './reproject.js';
 import { parseGeoJSONText } from './validate.js';
 
 /**
- * @typedef {'needs_georef'|'needs_epsg'|'ok'|'error'} ImportStage
- * @typedef {{ stage: ImportStage, fc?: import('geojson').FeatureCollection, error?: string, prjText?: string, rawDxfFc?: import('geojson').FeatureCollection }} ImportParseResult
+ * @typedef {'needs_georef'|'needs_epsg'|'needs_gdb'|'ok'|'error'} ImportStage
+ * @typedef {{ stage: ImportStage, fc?: import('geojson').FeatureCollection, error?: string, prjText?: string, gdbBuffer?: ArrayBuffer, rawDxfFc?: import('geojson').FeatureCollection }} ImportParseResult
  */
 
 /**
@@ -37,7 +37,10 @@ export async function parseImportFile(file) {
     }
     if (low.endsWith('.zip') || low.endsWith('.shp')) {
       const buf = await file.arrayBuffer();
-      const { prjText } = low.endsWith('.zip') ? await shpZipWithPrj(buf) : { prjText: '' };
+      const { prjText, isFileGdb } = low.endsWith('.zip')
+        ? await shpZipWithPrj(buf)
+        : { prjText: '', isFileGdb: false };
+      if (isFileGdb) return { stage: 'needs_gdb', gdbBuffer: buf };
       if (!prjText) {
         return { stage: 'needs_epsg', prjText: '' };
       }

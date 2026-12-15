@@ -32,10 +32,11 @@ export function getUserId() {
 }
 
 async function request(path, options = {}) {
+  const { fallbackLocal, throwOnError, ...fetchOptions } = options;
   try {
     const res = await fetch(`${API_BASE}${path}`, {
-      headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
-      ...options,
+      headers: { 'Content-Type': 'application/json', ...(fetchOptions.headers || {}) },
+      ...fetchOptions,
     });
     if (!res.ok) {
       const t = await res.text();
@@ -45,7 +46,10 @@ async function request(path, options = {}) {
     if (ct.includes('application/json')) return res.json();
     return res.text();
   } catch (e) {
-    if (options.fallbackLocal) throw e;
+    if (fallbackLocal) {
+      console.warn('Import API unavailable; using browser storage.', e);
+    }
+    if (throwOnError) throw e;
     return null;
   }
 }
@@ -60,6 +64,20 @@ export async function saveLayer(payload) {
   });
   if (remote) return remote;
   return saveLayerLocal(payload);
+}
+
+export async function saveLayerRemote(payload) {
+  const remote = await request('/api/layers', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    throwOnError: true,
+  });
+  if (!remote) {
+    throw new Error(
+      'The import API is unavailable. Start the local import server to save this large File Geodatabase layer.'
+    );
+  }
+  return remote;
 }
 
 function saveLayerLocal(payload) {
@@ -126,8 +144,12 @@ export async function deleteLayer(id) {
 export function exportGeoJSONDownload(fc, filename) {
   const blob = new Blob([JSON.stringify(fc, null, 2)], { type: 'application/geo+json' });
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
+  const url = URL.createObjectURL(blob);
+  a.href = url;
   a.download = filename || 'import-layer.geojson';
+  a.hidden = true;
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(a.href);
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

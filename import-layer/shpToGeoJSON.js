@@ -47,9 +47,17 @@ export async function shpToGeoJSON(zipBuffer, opts = {}) {
  */
 export async function shpZipWithPrj(buffer) {
   if (typeof JSZip === 'undefined') throw new Error('JSZip required for shapefile zip.');
-  const zip = await JSZip.loadAsync(buffer);
+  let zip;
+  try {
+    zip = await JSZip.loadAsync(buffer);
+  } catch (error) {
+    throw new Error(`Invalid or corrupted ZIP archive: ${error.message || error}`);
+  }
   const prjKey = Object.keys(zip.files).find((k) => /\.prj$/i.test(k) && !zip.files[k].dir);
+  const isFileGdb = Object.keys(zip.files).some((name) =>
+    /(?:^|\/)[^/]+\.gdb(?:\/|$)|\.gdbtable$/i.test(name.replace(/\\/g, '/'))
+  );
   let prjText = '';
   if (prjKey) prjText = await zip.file(prjKey).async('text');
-  return { prjText };
+  return { prjText, isFileGdb };
 }

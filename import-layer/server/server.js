@@ -4,11 +4,18 @@ import { randomUUID } from 'crypto';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import fs from 'fs';
+import os from 'os';
+import { execFile } from 'child_process';
+import { promisify } from 'util';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const dataDir = path.join(__dirname, 'data');
 const layersFile = path.join(dataDir, 'layers.json');
 const auditFile = path.join(dataDir, 'audit.json');
+const gdbWorker = path.join(__dirname, 'gdb_worker.py');
+const execFileAsync = promisify(execFile);
+const gdbSessions = new Map();
+const GDB_SESSION_TTL_MS = 60 * 60 * 1000;
 
 if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
 
@@ -43,9 +50,74 @@ function saveAudit(audit) {
 
 const app = express();
 app.use(cors());
-app.use(express.json({ limit: '50mb' }));
+app.use(express.json({ limit: '200mb' }));
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, store: 'json' }));
+
+app.post(
+  '/api/gdb/sessions',
+  express.raw({ type: ['application/zip', 'application/octet-stream'], limit: '1gb' }),
+  async (req, res) => {
+    const id = randomUUID();
+    const workDir = fs.mkdtempSync(path.join(os.tmpdir(), `csmrda-gdb-${id}-`));
+    const archivePath = path.join(workDir, 'upload.zip');
+    const extractedDir = path.join(workDir, 'extracted');
+    try {
+      if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+        fs.rmSync(workDir, { recursive: true, force: true });
+        return res.status(400).json({ error: 'Choose a ZIP containing a complete .gdb folder.' });
+      }
+      fs.writeFileSync(archivePath, req.body);
+      const { stdout } = await runGdbWorker(['inspect', archivePath, extractedDir], 5 * 60 * 1000);
+      const result = JSON.parse(stdout);
+      fs.rmSync(archivePath, { force: true });
+      const session = { workDir, gdbDir: result.gdbPath, createdAt: Date.now() };
+      gdbSessions.set(id, session);
+      expireGdbSession(id, session);
+      res.json({ sessionId: id, layers: result.layers || [] });
+    } catch (error) {
+      fs.rmSync(workDir, { recursive: true, force: true });
+      const status = isGdalUnavailable(error.message) ? 503 : 400;
+      res.status(status).json({ error: error.message || 'Could not read the File Geodatabase.' });
+    }
+  }
+);
+
+app.post('/api/gdb/sessions/:id/layers', async (req, res) => {
+  const session = gdbSessions.get(req.params.id);
+  const layerName = req.body?.layerName;
+  if (!session) return res.status(404).json({ error: 'This temporary upload has expired. Upload the .gdb again.' });
+  if (typeof layerName !== 'string' || !layerName.trim()) {
+    return res.status(400).json({ error: 'Choose a geodatabase feature layer.' });
+  }
+
+  const outputPath = path.join(session.workDir, `layer-${randomUUID()}.geojson`);
+  try {
+    await runGdbWorker(['export', session.gdbDir, layerName, outputPath], 30 * 60 * 1000);
+    res.type('application/geo+json');
+    const stream = fs.createReadStream(outputPath);
+    stream.on('error', (error) => {
+      if (!res.headersSent) res.status(500).json({ error: error.message });
+      else res.destroy(error);
+    });
+    stream.on('close', () => fs.rmSync(outputPath, { force: true }));
+    stream.pipe(res);
+  } catch (error) {
+    fs.rmSync(outputPath, { force: true });
+    const status = isGdalUnavailable(error.message) ? 503 : 400;
+    res.status(status).json({ error: error.message || `Could not read layer "${layerName}".` });
+  }
+});
+
+app.delete('/api/gdb/sessions/:id', (req, res) => {
+  const session = gdbSessions.get(req.params.id);
+  if (session) {
+    clearTimeout(session.expiryTimer);
+    gdbSessions.delete(req.params.id);
+    fs.rmSync(session.workDir, { recursive: true, force: true });
+  }
+  res.json({ ok: true });
+});
 
 app.get('/api/layers', (_req, res) => {
   const store = loadStore();
@@ -144,7 +216,35 @@ function logPropertyDiffs(layerId, oldGeojson, newGeojson, userId) {
   }
 }
 
+async function runGdbWorker(args, timeout) {
+  const python = process.env.CSMRDA_PYTHON || process.env.PYTHON || 'python';
+  try {
+    return await execFileAsync(python, [gdbWorker, ...args], {
+      cwd: __dirname,
+      windowsHide: true,
+      timeout,
+      maxBuffer: 10 * 1024 * 1024,
+    });
+  } catch (error) {
+    const message = error.stderr?.trim() || error.message || 'GDAL File Geodatabase processing failed.';
+    throw new Error(message);
+  }
+}
+
+function expireGdbSession(id, session) {
+  session.expiryTimer = setTimeout(() => {
+    if (gdbSessions.get(id) !== session) return;
+    gdbSessions.delete(id);
+    fs.rmSync(session.workDir, { recursive: true, force: true });
+  }, GDB_SESSION_TTL_MS);
+  session.expiryTimer.unref?.();
+}
+
+function isGdalUnavailable(message) {
+  return /GDAL-backed Python packages are missing|OpenFileGDB driver/i.test(message);
+}
+
 const PORT = process.env.PORT || 3927;
-app.listen(PORT, () => {
+app.listen(PORT, '127.0.0.1', () => {
   console.log(`CSMRDA import-layer API (JSON store) on http://127.0.0.1:${PORT}`);
 });
