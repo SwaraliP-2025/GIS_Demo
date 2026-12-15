@@ -944,6 +944,20 @@ export function initImportLayers(opts) {
         fillOpacity: style.fill ? 0.2 : 0,
       };
     }
+    const kmlStyle = feature.properties?.kml_style;
+    if (kmlStyle) {
+      const base = {
+        color: kmlStyle.color,
+        fillColor: kmlStyle.fillColor,
+        fillOpacity: kmlStyle.fillOpacity,
+        opacity: kmlStyle.opacity,
+        weight: kmlStyle.weight,
+      };
+      if (feature.geometry?.type === 'LineString' || feature.geometry?.type === 'MultiLineString') {
+        return { color: base.color, weight: base.weight, opacity: base.opacity };
+      }
+      return base;
+    }
     const st = feature.properties?.status || 'pending';
     const base = styleForStatus(st);
     if (feature.geometry?.type === 'LineString' || feature.geometry?.type === 'MultiLineString') {

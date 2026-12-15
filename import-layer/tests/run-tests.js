@@ -4,6 +4,7 @@ import { parsePrj, looksLikeWgs84, samplePositionsFromFC } from '../reproject.js
 import { summarizeFeatureCollection, parseGeoJSONText, checkOutsideBoundary } from '../validate.js';
 import {
   inferStatusFromKmlProperties,
+  kmlStyleFromProperties,
   normalizeKmlProperties,
 } from '../kmlToGeoJSON.js';
 import fs from 'fs';
@@ -106,6 +107,23 @@ test('KML category overrides pending and maps survey aliases', () => {
 test('KML fill colour assigns status', () => {
   assert.equal(inferStatusFromKmlProperties({ 'fill-color': '#f1c40f' }), 'gunthewari');
   assert.equal(inferStatusFromKmlProperties({ 'fill-color': '#e74c3c' }), 'unauthorised');
+});
+
+test('KML original fill and stroke style is preserved', () => {
+  const style = kmlStyleFromProperties({
+    fill: '#27ae60',
+    stroke: '#1e7e34',
+    'fill-opacity': '0.45',
+    'stroke-opacity': '0.8',
+    'stroke-width': '3',
+  });
+  assert.deepEqual(style, {
+    color: '#1e7e34',
+    fillColor: '#27ae60',
+    fillOpacity: 0.45,
+    opacity: 0.8,
+    weight: 3,
+  });
 });
 
 if (process.exitCode) process.exit(process.exitCode);

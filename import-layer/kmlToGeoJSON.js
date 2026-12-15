@@ -53,6 +53,33 @@ function statusFromColor(value) {
   return '';
 }
 
+function parseOpacity(value) {
+  const number = Number(value);
+  return Number.isFinite(number) ? Math.max(0, Math.min(1, number)) : null;
+}
+
+/**
+ * @param {Record<string, unknown>} props
+ */
+export function kmlStyleFromProperties(props = {}) {
+  const normalized = Object.fromEntries(
+    Object.entries(props).map(([key, value]) => [normalKey(key), value])
+  );
+  const fill = normalizeHex(normalized.fill || normalized.fill_color);
+  const stroke = normalizeHex(normalized.stroke || normalized.stroke_color);
+  if (!fill && !stroke) return null;
+  const fillOpacity = parseOpacity(normalized.fill_opacity);
+  const strokeOpacity = parseOpacity(normalized.stroke_opacity);
+  const weight = Number(normalized.stroke_width);
+  return {
+    color: stroke || fill,
+    fillColor: fill || stroke,
+    fillOpacity: fillOpacity ?? (fill ? 0.35 : 0),
+    opacity: strokeOpacity ?? 1,
+    weight: Number.isFinite(weight) && weight > 0 ? weight : 2,
+  };
+}
+
 /**
  * Infer status from KML category text before falling back to its fill colour.
  * @param {Record<string, unknown>} props
@@ -106,6 +133,8 @@ export function normalizeKmlProperties(props = {}) {
     if (alias && String(alias[1] ?? '').trim()) normalized.gat_no = alias[1];
   }
   normalized.status = inferStatusFromKmlProperties(normalized) || normalized.status || 'pending';
+  const kmlStyle = kmlStyleFromProperties(normalized);
+  if (kmlStyle) normalized.kml_style = kmlStyle;
   return normalized;
 }
 
