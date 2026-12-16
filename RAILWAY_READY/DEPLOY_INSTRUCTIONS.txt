@@ -1,0 +1,68 @@
+═══════════════════════════════════════════════════════════════════════════════
+                    RAILWAY DEPLOYMENT - 3 STEPS ONLY
+═══════════════════════════════════════════════════════════════════════════════
+
+This folder contains EVERYTHING needed for Railway.
+
+════════════════════════════════════════════════════════════════════════════════
+STEP 1: GITHUB REPO (1 min)
+════════════════════════════════════════════════════════════════════════════════
+
+1. Go to github.com
+2. New Repository
+3. Name: csmrda-gis-backend
+4. Public ✓
+5. Create (no README)
+
+════════════════════════════════════════════════════════════════════════════════
+STEP 2: PUSH TO GITHUB (2 min)
+════════════════════════════════════════════════════════════════════════════════
+
+In PowerShell:
+
+cd server
+git init
+git config user.name "Your Name"
+git config user.email "your@email.com"
+git add .
+git commit -m "CSMRDA GIS Backend"
+git branch -M main
+git remote add origin https://github.com/YOUR_USERNAME/csmrda-gis-backend.git
+git push -u origin main
+
+Replace YOUR_USERNAME with your GitHub username!
+
+════════════════════════════════════════════════════════════════════════════════
+STEP 3: DEPLOY ON RAILWAY (5 min)
+════════════════════════════════════════════════════════════════════════════════
+
+1. Go to railway.app
+2. Sign up (free)
+3. New Project
+4. Deploy from GitHub repo
+5. Select: csmrda-gis-backend
+6. WAIT for green "Active" status
+7. COPY the generated URL
+
+Example URL:
+https://csmrda-gis-backend-prod.up.railway.app
+
+SAVE THIS URL! You need it next.
+
+════════════════════════════════════════════════════════════════════════════════
+NEXT: UPDATE FRONTEND API ENDPOINT
+════════════════════════════════════════════════════════════════════════════════
+
+File: import-layer/apiClient.js (line 1)
+
+Change:
+const API_BASE = 'http://127.0.0.1:3927';
+
+To (use Railway URL from above):
+const API_BASE = 'https://your-railway-url.up.railway.app';
+
+Then push frontend to GitHub Pages (see RAILWAY_READY_TO_PUSH.md for details)
+
+════════════════════════════════════════════════════════════════════════════════
+TOTAL TIME: ~15 minutes to live portal ✅
+════════════════════════════════════════════════════════════════════════════════

@@ -1,0 +1,19 @@
+{
+  "name": "CSMRDA GIS Import Layer API",
+  "description": "Backend API for CSMRDA GIS portal - handles KML/SHP import and plot data",
+  "keywords": ["gis", "geospatial", "kml", "shapefile", "api"],
+  "buildpacks": [
+    {
+      "url": "heroku/python"
+    },
+    {
+      "url": "heroku/nodejs"
+    }
+  ],
+  "env": {
+    "NODE_ENV": {
+      "description": "Node environment",
+      "value": "production"
+    }
+  }
+}
