@@ -61,6 +61,11 @@ import {
 export function initImportLayers(opts) {
   const { map, getBoundary, onLegendChange } = opts;
   let userId = getUserId();
+  const layers = new Map();
+  let filters = { status: '', gat_no: '' };
+  let sanctionedLayoutsOnly = false;
+  let pendingShpBuffer = null;
+  let pendingGdbSession = null;
 
   if (!map.getPane('importPane')) {
     map.createPane('importPane');
@@ -1308,6 +1313,12 @@ export function initImportLayers(opts) {
               ${statusOptions.map(([value, label]) => `<option value="${value}">${label}</option>`).join('')}
             </select>
           </label>` : ''}
+          ${plotFeatures.length ? `<label class="imp-kml-status">Layout type (for layout layer)
+            <select data-kml-layout-type>
+              <option value="pending">Pending layout</option>
+              <option value="sanctioned">Sanctioned layout</option>
+            </select>
+          </label>` : ''}
           ${plotFeatures.length ? `<div class="imp-plot-fields imp-kml-shared-fields">
             ${requiredKmlFields.map(([key, label]) => {
               const isMissing = missingKmlFieldCount(key) > 0;
@@ -1379,6 +1390,7 @@ export function initImportLayers(opts) {
           if (plotFeatures.length && !importStatus) {
             throw new Error('Select one status to apply to all plots in this KML.');
           }
+          const layoutType = el.querySelector('[data-kml-layout-type]')?.value || 'pending';
           edits.forEach((values, index) => {
             const feature = enriched.features[index];
             feature.properties = {
@@ -1400,7 +1412,8 @@ export function initImportLayers(opts) {
               else feature.properties[key] = value;
             });
             if (missing.length) plotsMissingRequiredFields.push({ index, missing });
-            enriched.features[index] = applyKmlImportStatus(feature, importStatus);
+            enriched.features[index] = applyKmlImportStatus(feature, layoutType);
+            enriched.features[index].properties.layout_type = layoutType;
           });
           if (plotsMissingRequiredFields.length) {
             const missingCount = plotsMissingRequiredFields.length;
@@ -1946,8 +1959,7 @@ export function initImportLayers(opts) {
       type: 'FeatureCollection',
       features: rec.gdb
         ? rec.fc.features
-        : rec.fc.features.filter((f) => showWholeSanctionedLayout ||
-          (!sanctionedLayoutsOnly || !isKml) && featurePassesFilter(f.properties)),
+        : rec.fc.features.filter((f) => (isKml ? showWholeSanctionedLayout : (!sanctionedLayoutsOnly && featurePassesFilter(f.properties)))),
     };
     if (rec.gdb) {
       rec.layer = rec.group;
@@ -1990,7 +2002,7 @@ export function initImportLayers(opts) {
     });
     gj.addTo(rec.group);
     rec.layer = gj;
-    if (rec.visible && (!sanctionedLayoutsOnly || !isKml || showWholeSanctionedLayout)) {
+    if (rec.visible && ((!sanctionedLayoutsOnly && !isKml) || showWholeSanctionedLayout)) {
       rec.group.addTo(map);
     } else {
       map.removeLayer(rec.group);
@@ -2332,5 +2344,13 @@ export function initImportLayers(opts) {
     }
     renderLayerList();
     refreshLegend();
+  }
+}
+
+export function setSanctionedLayoutsCheckbox(value) {
+  const cb = document.getElementById('imp-sanctioned-layouts');
+  if (cb) {
+    cb.checked = value;
+    cb.dispatchEvent(new Event('change', { bubbles: true }));
   }
 }
