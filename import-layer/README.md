@@ -8,37 +8,63 @@ The Import panel accepts either a ZIP containing one complete `.gdb` folder or a
 
 File Geodatabase reading and CRS transformation use Pyogrio/GeoPandas with GDAL/OGR's **OpenFileGDB** driver in the local API worker. The API lists the available layers, then the user chooses one or more layers to import. The worker transforms their actual geometries to WGS 84 (EPSG:4326), retains their feature IDs and original attribute fields, and includes the source CRS and layer name in the GeoJSON metadata. Layers without a defined CRS, empty layers, and unsupported geometry types are reported rather than silently assigned or skipped. The imported layers are rendered on the existing Leaflet map and fitted to their actual feature extent.
 
-The browser-only map can continue to import GeoJSON, KML, KMZ, and Shapefile ZIPs without a local API. File Geodatabase imports use Pyogrio's GDAL/OGR runtime and require the local API:
+The browser can parse GeoJSON, KML, KMZ, and Shapefile ZIPs without the local API, but accounts must be verified by the API before importing. If the API becomes unavailable after sign-in, these imports can use browser-local storage. File Geodatabase imports always require the local API:
 
-### KML PDF attachments
+### Authentication and account provisioning
 
-KML/KMZ imports work without the API. When the API is unavailable, KML plot details are saved in browser storage and PDFs are stored in IndexedDB for the same browser profile. These local imports remain available after reload on that browser, but are not shared across browsers or computers. If the API is available, both layers and PDFs are saved by the API instead.
+The import API manages accounts; there is no public signup and the old browser-only role selector is not an authentication mechanism. After installing dependencies below, start the API and create the first administrator from a second interactive terminal. The password is hidden while entered and is never placed in the command line:
 
 ```powershell
 cd import-layer\server
 npm start
 ```
 
-Starting the API enables shared server-side storage for PDFs and layers. File Geodatabase imports still require the API. The portal and API must run on the same computer when using the default `http://127.0.0.1:3927` address.
+In a second terminal:
 
-1. Install the Python packages in the same Python environment that will run the API:
+```powershell
+cd import-layer\server
+npm run user:add -- admin admin
+```
+
+The command asks for a username and a password of at least 12 characters. Sign in to the portal as that admin to provision viewer, officer, or admin accounts from the Import panel. Officers and admins can import, attach PDFs, edit, and delete; viewers can browse saved layers. The server enforces these permissions on layer, PDF, and File Geodatabase writes. Account hashes are stored in the ignored `server/data/users.json` file. Back up that file securely; do not commit it.
+
+Open **Login** at the top-right of the portal header. Signing in as an officer or admin opens the import panel; later, use **Account → Import layout** to reopen it. The standalone **+ Import** map button has been removed. Viewers can browse saved layers but cannot import.
+
+The API binds to `127.0.0.1`, so with the default address the portal and API must run on the same computer. Starting it also enables shared server-side storage for PDFs and layers. When the API is unavailable, an already signed-in officer/admin can still use the existing browser-local fallback; those layers and PDFs are not shared across browsers or computers.
+
+### Repeat KML uploads
+
+All plots in a KML import must use the same proposal code. The normalized proposal code identifies the layout. Re-uploading that proposal code replaces the prior layout features instead of matching by filename or geometry overlap; status, PDF, and other saved properties are carried over only for geometries that exactly match. New or changed geometries come from the latest KML and do not inherit another feature's details. Legacy KML records without a stored layout key are matched only when their plot proposal codes identify the same layout.
+
+### KML Placemark details
+
+KML imports retain each Placemark's name, description, ExtendedData, and nested folder path in the saved GeoJSON. The map popup displays the clicked feature's own name, folder, and sanitized description below the existing plot fields. If features overlap, polygon clicks prefer the smallest containing feature; imported KML lines use an expanded click tolerance without changing their visible style. Existing status controls and the View details/PDF flow are unchanged.
+
+The portal's **Layers** tab includes an **Imported layouts → Sanctioned layouts** toggle when KML layouts are present. Selecting it shows the full KML layer (including its boundary, roads, amenities, and plots) for each layout containing a sanctioned plot; other imported KML layouts are temporarily hidden. Unselect it to restore the prior visibility.
+
+1. Install the Node and Python dependencies:
 
    ```powershell
-   python -m pip install -r import-layer\server\requirements.txt
+   cd import-layer\server
+   npm install
+   python -m pip install -r requirements.txt
+   ```
+
+2. Verify the Python packages in the same Python environment that will run the API:
+
+   ```powershell
    python -c "import pyogrio; print(pyogrio.__gdal_version__, pyogrio.list_drivers().get('OpenFileGDB'))"
    ```
 
    The command must show a GDAL version and an OpenFileGDB driver, not `None`. The Windows Pyogrio package supplies the GDAL-backed driver; a separate `osgeo` Python binding or Conda install is not required.
-2. In that same terminal, start the import API:
+3. In a terminal, start the import API:
 
    ```powershell
-   cd import-layer/server
-   npm install
    npm start
    ```
 
    If `python` is not the environment where Pyogrio was installed, set `CSMRDA_PYTHON` to that interpreter's full path before `npm start`.
-3. Open the CSMRDA portal and use **+ Import**. Choose a `.gdb` folder or a ZIP containing one. Select the layers and click **Import selected**. The map will fit the combined extent of the imported layers.
+4. Open the CSMRDA portal and sign in with an officer/admin account. The import panel opens after sign-in; use **Account → Import layout** to reopen it later. Choose a `.gdb` folder or a ZIP containing one. Select the layers and click **Import selected**. The map will fit the combined extent of the imported layers.
 
 The API binds to `127.0.0.1` and keeps an uploaded geodatabase temporarily for up to one hour while layers are selected. Imported layers are saved through the existing layer API. Large source archives are limited to 1 GB and their extracted contents to 2 GB.
 
@@ -50,7 +76,7 @@ The API binds to `127.0.0.1` and keeps an uploaded geodatabase temporarily for u
 
 ## Import a stitched image and trace buildings
 
-1. Open **+ Import** and expand **Import stitched image & trace buildings**.
+1. Sign in with an officer/admin account and expand **Import stitched image & trace buildings** in the import panel. To reopen the panel later, use **Account → Import layout**.
 2. Select a north-up PNG, JPEG, or WebP. TIFF and other unsupported browser image formats must first be converted to PNG/JPEG.
 3. Set the image's WGS 84 (EPSG:4326) bounds in decimal degrees, either by entering west/north/east/south or by picking its northwest and southeast corners on the map. The image is stretched to this rectangle, so the bounds must be accurate and the image must be north-up.
 4. Choose **Show image**, adjust opacity, and verify that roads and landmarks line up before tracing.
@@ -71,14 +97,14 @@ The demo HTML loads:
 Start the optional API for JSON-file persistence:
 
 ```powershell
-cd import-layer/server
+cd import-layer\server
 npm install
 npm start
 ```
 
 API default: `http://127.0.0.1:3927` (override with `window.CSMRDA_IMPORT_API`). Data is stored under `import-layer/server/data/*.json` (no native DB build required). For production, swap the store for PostgreSQL + PostGIS using the same REST shapes.
 
-Without the API, layers are stored in `localStorage`.
+Without the API, existing browser-local layers remain readable from `localStorage`; new imports still require a verified officer/admin session.
 
 ## Samples
 
@@ -110,6 +136,8 @@ python -m unittest discover -s ..\tests -p test_gdb_worker.py -v
 | `gdbClient.js` | Upload a `.gdb` archive/folder and request selected layers from the local API |
 | `validate.js` | Preview stats + Tisgaon boundary check |
 | `importLayerUI.js` | Map UI, styling, filters, attributes, and imported-layer management |
-| `apiClient.js` | REST + localStorage fallback |
-| `server/server.js` | Existing layer API plus temporary File Geodatabase upload endpoints |
+| `apiClient.js` | Authentication, REST + browser-local fallback |
+| `server/auth.js` | Password hashing and expiring bearer sessions |
+| `server/manage-user.js` | Secure interactive initial account provisioning |
+| `server/server.js` | Authenticated layer, PDF, account, and File Geodatabase API |
 | `server/gdb_worker.py` | Safe ZIP extraction, GDAL layer discovery, CRS transform, and GeoJSON export |

@@ -1,3 +1,5 @@
+import { getAuthHeaders } from './apiClient.js';
+
 const API_BASE =
   (typeof window !== 'undefined' && window.CSMRDA_IMPORT_API) || 'http://127.0.0.1:3927';
 
@@ -18,7 +20,7 @@ async function readJsonResponse(response) {
 export async function inspectGdbArchive(zipBlob) {
   const response = await fetch(`${API_BASE}/api/gdb/sessions`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/zip' },
+    headers: { 'Content-Type': 'application/zip', ...getAuthHeaders() },
     body: zipBlob,
   });
   return readJsonResponse(response);
@@ -29,7 +31,7 @@ export async function readGdbLayer(sessionId, layerName) {
     `${API_BASE}/api/gdb/sessions/${encodeURIComponent(sessionId)}/layers`,
     {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
       body: JSON.stringify({ layerName }),
     }
   );
@@ -45,7 +47,7 @@ export async function closeGdbSession(sessionId) {
   if (!sessionId) return;
   const response = await fetch(
     `${API_BASE}/api/gdb/sessions/${encodeURIComponent(sessionId)}`,
-    { method: 'DELETE' }
+    { method: 'DELETE', headers: getAuthHeaders() }
   );
   if (!response.ok) {
     throw new Error(`Could not release the temporary geodatabase upload (HTTP ${response.status}).`);

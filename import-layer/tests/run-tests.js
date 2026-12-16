@@ -11,16 +11,20 @@ import {
   inferStatusFromKmlProperties,
   kmlStyleFromProperties,
   normalizeKmlProperties,
+  flattenKmlFolderTree,
 } from '../kmlToGeoJSON.js';
 import {
   hasKmlPolygonGeometry,
+  hasSanctionedKmlLayout,
   applyKmlImportStatus,
   isKmlLayoutBoundary,
   kmlGeometryIdentity,
   kmlPropertyValue,
   kmlFeatureMatchesSearch,
   mergeKmlFeatureProperties,
+  normalizeLayoutKey,
 } from '../kmlFeatureUtils.js';
+import { createSessionStore, hashPassword, isValidRole, normalizeUsername, verifyPassword } from '../server/auth.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -128,6 +132,39 @@ test('KML gut and survey number aliases remain distinct', () => {
   assert.equal(props.survey_no, '91');
 });
 
+test('KML folder flattening preserves nested folder path and Placemark data', () => {
+  const feature = {
+    type: 'Feature',
+    properties: {
+      name: 'Amenity Space 1',
+      description: { '@type': 'html', value: '<b>898.037 m²</b>' },
+      'Owner Name': 'Example Owner',
+    },
+    geometry: {
+      type: 'GeometryCollection',
+      geometries: [{ type: 'Polygon', coordinates: [] }, { type: 'LineString', coordinates: [] }],
+    },
+  };
+  const flattened = flattenKmlFolderTree({
+    type: 'root',
+    children: [{
+      type: 'folder',
+      meta: { name: 'Layout' },
+      children: [{
+        type: 'folder',
+        meta: { name: 'Amenities' },
+        children: [feature],
+      }],
+    }],
+  });
+  assert.equal(flattened.length, 1);
+  assert.equal(flattened[0].properties.kml_folder_name, 'Amenities');
+  assert.equal(flattened[0].properties.kml_folder_path, 'Layout / Amenities');
+  assert.deepEqual(flattened[0].properties.description, feature.properties.description);
+  assert.equal(flattened[0].properties['Owner Name'], 'Example Owner');
+  assert.equal(flattened[0].geometry.type, 'GeometryCollection');
+});
+
 test('KML review fields read common Google Earth property names', () => {
   const properties = {
     'Owner Name': 'Example Owner',
@@ -156,6 +193,35 @@ test('plot names containing layout are not mistaken for the layout boundary', ()
   assert.equal(isKmlLayoutBoundary({ category: 'layout boundary' }), true);
 });
 
+test('sanctioned layout detection requires a sanctioned plot, not only a boundary or road', () => {
+  const polygon = {
+    type: 'Polygon',
+    coordinates: [[[0, 0], [1, 0], [1, 1], [0, 0]]],
+  };
+  const boundary = {
+    type: 'Feature',
+    properties: { category: 'layout boundary', status: 'sanctioned' },
+    geometry: polygon,
+  };
+  const road = {
+    type: 'Feature',
+    properties: { name: 'Internal Road', status: 'sanctioned' },
+    geometry: { type: 'LineString', coordinates: [[0, 0], [1, 1]] },
+  };
+  const pendingPlot = {
+    type: 'Feature',
+    properties: { name: 'Plot 1', status: 'pending' },
+    geometry: polygon,
+  };
+  const sanctionedPlot = {
+    type: 'Feature',
+    properties: { name: 'Plot 1', status: 'sanctioned' },
+    geometry: polygon,
+  };
+  assert.equal(hasSanctionedKmlLayout({ features: [boundary, road, pendingPlot] }), false);
+  assert.equal(hasSanctionedKmlLayout({ features: [boundary, road, sanctionedPlot] }), true);
+});
+
 test('KML geometry identity ignores ring direction and starting vertex', () => {
   const first = {
     type: 'Polygon',
@@ -166,6 +232,11 @@ test('KML geometry identity ignores ring direction and starting vertex', () => {
     coordinates: [[[2, 2], [2, 1], [1, 1], [1, 2], [2, 2]]],
   };
   assert.equal(kmlGeometryIdentity(first), kmlGeometryIdentity(reversed));
+  const sameVerticesDifferentShape = {
+    type: 'Polygon',
+    coordinates: [[[1, 1], [2, 1], [1, 2], [2, 2], [1, 1]]],
+  };
+  assert.notEqual(kmlGeometryIdentity(first), kmlGeometryIdentity(sameVerticesDifferentShape));
   const multiGeometry = {
     type: 'GeometryCollection',
     geometries: [first, { type: 'Point', coordinates: [3, 3] }],
@@ -203,22 +274,52 @@ test('KML plot search matches gut, survey, proposal and village values', () => {
   assert(!kmlFeatureMatchesSearch(feature, 'Paithan'));
 });
 
-test('KML re-import retains saved identifiers and PDF while applying the latest status', () => {
+test('KML re-import retains status, identifiers and PDF for exact geometry matches', () => {
   const updated = mergeKmlFeatureProperties(
     { status: 'pending', gat_no: '58/2', survey_no: '91', proposal_code: 'PR-204', plan_file_url: '/attached.pdf' },
     { status: 'sanctioned', gat_no: '', survey_no: '', proposal_code: '', plan_file_url: 'default.pdf' },
     'default.pdf'
   );
-  assert.equal(updated.status, 'sanctioned');
+  assert.equal(updated.status, 'pending');
   assert.equal(updated.gat_no, '58/2');
   assert.equal(updated.survey_no, '91');
   assert.equal(updated.proposal_code, 'PR-204');
   assert.equal(updated.plan_file_url, '/attached.pdf');
 });
 
+test('proposal code becomes a stable layout replacement key', () => {
+  assert.equal(normalizeLayoutKey(' AMRDA-25/110620 '), 'amrda-25/110620');
+  assert.notEqual(normalizeLayoutKey('AMRDA25110620'), normalizeLayoutKey('AMRDA-25/110620'));
+  assert.equal(normalizeLayoutKey('  '), '');
+});
+
+test('account roles and usernames are normalized and validated', () => {
+  assert.equal(normalizeUsername('  Officer.ONE '), 'officer.one');
+  assert.equal(isValidRole('admin'), true);
+  assert.equal(isValidRole('owner'), false);
+});
+
+await (async () => {
+  try {
+    const account = await hashPassword('correct horse battery');
+    assert.equal(await verifyPassword('correct horse battery', account), true);
+    assert.equal(await verifyPassword('incorrect password', account), false);
+    const sessions = createSessionStore(5);
+    const session = sessions.create('officer.one');
+    assert.equal(sessions.get(session.token).username, 'officer.one');
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    assert.equal(sessions.get(session.token), null);
+    console.log('ok password hashes and expiring sessions');
+  } catch (error) {
+    console.error('FAIL password hashes and expiring sessions', error);
+    process.exitCode = 1;
+  }
+})();
+
 test('import enrichment retains entered KML details and status', () => {
   const enriched = enrichImportedFeatures({
     type: 'FeatureCollection',
+    metadata: { layout_key: 'pr204' },
     features: [{
       type: 'Feature',
       properties: {
@@ -236,6 +337,7 @@ test('import enrichment retains entered KML details and status', () => {
   assert.equal(enriched.features[0].properties.survey_no, '91');
   assert.equal(enriched.features[0].properties.proposal_code, 'PR-204');
   assert.equal(enriched.features[0].properties.plan_file_url, '/api/attachments/example');
+  assert.equal(enriched.metadata.layout_key, 'pr204');
 });
 
 test('KML fill colour assigns status', () => {

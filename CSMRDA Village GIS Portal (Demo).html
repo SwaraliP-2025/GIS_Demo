@@ -668,6 +668,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 *{box-sizing:border-box}html,body{height:100%;margin:0}
 body{font:14px/1.4 'Atkinson Hyperlegible',system-ui,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0)}
 header{background:var(--hd);color:#fff;display:flex;align-items:center;gap:16px;padding:8px 14px;flex-wrap:wrap}
+header .portal-auth-trigger{white-space:nowrap;margin-left:auto}
 .hdr-brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 auto}
 .hdr-logo{flex:0 0 auto;width:52px;height:52px;object-fit:contain;display:block;background:rgba(255,255,255,.95);border-radius:6px;padding:3px}
 header h1{font-size:16px;margin:0;font-weight:700}header small{opacity:.75;display:block;font-weight:400;font-size:12px}
@@ -710,6 +711,11 @@ h3{margin:14px 0 4px;font-size:13px;border-bottom:2px solid var(--acc);padding-b
 .imp-modal{position:fixed;inset:0;z-index:2400;background:rgba(18,52,59,.5);display:flex;align-items:center;justify-content:center;padding:16px}
 .imp-modal[hidden]{display:none!important}
 .imp-modal-box{background:var(--pan);border-radius:10px;padding:16px 18px;max-width:min(520px,96vw);max-height:90vh;overflow:auto;border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.portal-auth-dialog{z-index:2600}
+.portal-auth-box{width:min(440px,96vw)}
+.portal-auth-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.portal-auth-heading h2{margin:0;font-size:18px}
+.portal-auth-box .imp-auth{margin:8px 0 0;padding:0;border:0;background:transparent}
 .imp-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .imp-sum-list{margin:8px 0;padding-left:1.2rem;font-size:12px}
 .imp-warn{color:#c0392b;font-size:12px;font-weight:600}
@@ -717,12 +723,35 @@ h3{margin:14px 0 4px;font-size:13px;border-bottom:2px solid var(--acc);padding-b
 .imp-popup .imp-badge{color:#fff;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700}
 </style></head><body>
 <header><div class="hdr-brand"><img class="hdr-logo" src="csmrda-logo.png" width="52" height="52" alt="CSMRDA logo"><div><h1>Chhatrapati Sambhajinagar Metropolitan Region Development Authority</h1><small></small></div></div>
-<div class="stats"><div class="hdr-stat-area"><div class="hdr-stat-top"><b id="s3">–</b><label class="hdr-area-unit hdr-area-unit-lbl">Unit <select id="hdr-area-u" class="area-u-sel hdr-area-u" aria-label="CSMRDA total area unit"><option value="km2" selected>km²</option><option value="ha">ha</option></select></label></div><span>Whole CSMRDA jurisdiction area</span></div></div></header>
+<div class="stats"><div class="hdr-stat-area"><div class="hdr-stat-top"><b id="s3">–</b><label class="hdr-area-unit hdr-area-unit-lbl">Unit <select id="hdr-area-u" class="area-u-sel hdr-area-u" aria-label="CSMRDA total area unit"><option value="km2" selected>km²</option><option value="ha">ha</option></select></label></div><span>Whole CSMRDA jurisdiction area</span></div></div>
+<button type="button" class="b portal-auth-trigger" id="portal-auth-trigger" aria-haspopup="dialog" aria-controls="portal-auth-dialog">Login</button></header>
+<div class="imp-modal portal-auth-dialog" id="portal-auth-dialog" hidden role="dialog" aria-modal="true" aria-labelledby="portal-auth-title">
+  <div class="imp-modal-box portal-auth-box">
+    <div class="portal-auth-heading"><h2 id="portal-auth-title">GIS account</h2><button type="button" class="g" id="portal-auth-close">Close</button></div>
+    <section class="imp-auth" id="imp-auth" aria-live="polite">
+      <form id="imp-login-form">
+        <b>Sign in to import or edit layouts</b>
+        <label>Username <input type="text" id="imp-login-username" autocomplete="username" required></label>
+        <label>Password <input type="password" id="imp-login-password" autocomplete="current-password" required></label>
+        <button type="submit" class="b">Sign in</button>
+      </form>
+      <div id="imp-session-info" hidden><span id="imp-session-label"></span> <button type="button" class="b" id="portal-open-import" hidden>Import layout</button> <button type="button" class="g" id="imp-logout">Sign out</button></div>
+      <p class="note" id="imp-auth-message" role="status">Sign in with an officer or admin account to import. Viewers can browse saved layers.</p>
+      <form id="imp-admin-user-form" hidden>
+        <b>Create account</b>
+        <label>Username <input type="text" id="imp-new-username" autocomplete="off" minlength="3" maxlength="48" required></label>
+        <label>Temporary password <input type="password" id="imp-new-password" minlength="12" required></label>
+        <label>Role <select id="imp-new-role"><option value="officer">Officer</option><option value="viewer">Viewer</option><option value="admin">Admin</option></select></label>
+        <button type="submit" class="g">Create account</button>
+      </form>
+    </section>
+  </div>
+</div>
 <main id="m"><aside class="aside-villages" aria-label="CSMRDA GIS panel">
 <div class="tabs" role="tablist"><button type="button" class="on" data-t="t1" aria-selected="true">Villages</button><button type="button" data-t="t2" aria-selected="false">Layers</button><button type="button" data-t="t3data" aria-selected="false">Data</button></div>
 <div class="tp on" id="t1"><input type="text" id="q" placeholder="Search village or taluka" aria-label="Search villages"><select id="tf" style="margin:6px 0" aria-label="Taluka"></select><div id="list"></div></div>
 <div class="tp" id="t3data"><div id="data-panel-host"><p class="note" style="padding:10px;margin:0">Select a village to view boundary, panchayat, demographics, and amenities (no map layers here).</p></div></div>
-<div class="tp" id="t2"><div id="lay-jur-wrap" class="lay-jur-first" hidden aria-hidden="true" style="display:none"><div id="lay"></div></div><div id="tg-lay-host"><div id="tg-vinfo" class="tg-vinfo" hidden aria-hidden="true"></div><div class="tg-panel-hd">Village GIS layers</div><div id="tg-lay"></div></div></div>
+<div class="tp" id="t2"><div id="lay-jur-wrap" class="lay-jur-first" hidden aria-hidden="true" style="display:none"><div id="lay"></div></div><div id="tg-lay-host"><div id="tg-vinfo" class="tg-vinfo" hidden aria-hidden="true"></div><div class="tg-panel-hd">Village GIS layers</div><div id="tg-lay"></div></div><div id="imp-layout-layer-toggle" hidden></div></div>
 <div class="tp" id="t3" hidden aria-hidden="true"><p class="note" style="margin-top:0">Export boundaries and attributes for any department. Village profile fields appear in CSV/GeoJSON when filled (Tisgaon has eGramSwaraj demo profile).</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"><button type="button" class="b" data-x="csv">CSV (all villages)</button><button type="button" class="b" data-x="gj">GeoJSON</button><button type="button" class="b" data-x="gjs">GeoJSON (shortlist)</button><button type="button" class="b" data-x="gjt">Taluka boundaries</button><button type="button" class="b" data-x="kml">KML</button><button type="button" class="b" data-x="kmz">KMZ</button></div><h3 style="margin:12px 0 6px;font-size:13px">Import</h3><div class="fld"><label for="fk">Village boundaries (GeoJSON / KMZ / KML)</label><input type="file" id="fk" accept=".geojson,.json,.kml,.kmz"></div><div class="fld"><label for="fa">Village attributes (Excel — match census code)</label><input type="file" id="fa" accept=".xlsx,.xls,.csv"></div><div class="fld"><label for="fi">Shortlist (Excel — village + taluka columns)</label><input type="file" id="fi" accept=".xlsx,.xls,.csv"></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"><button type="button" class="g" id="zv-c">Zoom CSMRDA</button><button type="button" class="g" id="zv-w">Zoom Maharashtra</button><button type="button" class="g" id="kf">Flagged villages → shortlist</button><button type="button" class="g" id="kc">Clear shortlist</button><button type="button" class="g" id="rs">Reset saved edits</button></div><div id="rep" class="rep" hidden></div><h3 style="margin:12px 0 6px;font-size:13px">Shortlisted</h3><div id="sl"></div><div id="krep" class="rep" hidden></div></div>
 </aside>
 <div hidden aria-hidden="true" id="admin"><select id="bm" aria-hidden="true" tabindex="-1"><option value="sl" selected>Satellite + labels</option><option value="s">Satellite only</option><option value="o">Street map</option></select></div>

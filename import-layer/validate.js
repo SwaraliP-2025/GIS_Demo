@@ -154,5 +154,5 @@ export function enrichImportedFeatures(fc, filename, userId) {
       properties: merged,
     };
   });
-  return { type: 'FeatureCollection', features };
+  return { ...fc, type: 'FeatureCollection', features };
 }

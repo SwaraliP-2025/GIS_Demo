@@ -17,12 +17,14 @@ import {
 } from './georeference.js';
 import {
   hasKmlPolygonGeometry,
+  hasSanctionedKmlLayout,
   applyKmlImportStatus,
   isKmlLayoutBoundary,
   kmlGeometryIdentity,
   kmlPropertyValue,
   kmlFeatureMatchesSearch,
   mergeKmlFeatureProperties,
+  normalizeLayoutKey,
 } from './kmlFeatureUtils.js';
 import {
   DEFAULT_EPSG_SUGGEST,
@@ -39,9 +41,14 @@ import {
   uploadPlanPdf,
   resolvePlanPdfUrl,
   saveLayerRemote,
-  getRole,
-  setRole,
+  replaceKmlLayout,
   getUserId,
+  getCurrentUser,
+  login,
+  logout,
+  restoreSession,
+  createAccount,
+  canWrite,
 } from './apiClient.js';
 
 /**
@@ -53,16 +60,21 @@ import {
  */
 export function initImportLayers(opts) {
   const { map, getBoundary, onLegendChange } = opts;
-  const userId = getUserId();
+  let userId = getUserId();
 
   if (!map.getPane('importPane')) {
     map.createPane('importPane');
     map.getPane('importPane').style.zIndex = '460';
   }
 
+  function hasSanctionedLayout(rec) {
+    return isImportedKmlRecord(rec) && hasSanctionedKmlLayout(rec.fc);
+  }
+
   /** @type {Map<string, { id: string, name: string, group: L.LayerGroup, layer: L.Layer, fc: object, visible: boolean, gdb?: boolean, style?: object, renderToken?: number }>} */
   const layers = new Map();
   let filters = { status: '', gat_no: '' };
+  let sanctionedLayoutsOnly = false;
   let pendingShpBuffer = null;
   let pendingGdbSession = null;
   let georefState = null;
@@ -75,6 +87,7 @@ export function initImportLayers(opts) {
   let doubleClickWasEnabled = false;
 
   buildDom();
+  initializeAuthentication();
   bindImportedPlotSearch();
   ensureImagePane();
   loadPersistedLayers();
@@ -85,6 +98,69 @@ export function initImportLayers(opts) {
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/"/g, '&quot;');
+  }
+
+  function sanitizeKmlDescription(value) {
+    const source = typeof value === 'string'
+      ? value
+      : value && typeof value === 'object' && typeof value.value === 'string'
+        ? value.value : '';
+    if (!source) return '';
+    const parsed = new DOMParser().parseFromString(source, 'text/html');
+    const allowed = new Set([
+      'A', 'B', 'BLOCKQUOTE', 'BR', 'DIV', 'EM', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6',
+      'I', 'LI', 'OL', 'P', 'SPAN', 'STRONG', 'TABLE', 'TBODY', 'TD', 'TH', 'THEAD',
+      'TR', 'U', 'UL',
+    ]);
+    const blocked = new Set(['IFRAME', 'OBJECT', 'SCRIPT', 'STYLE', 'SVG', 'MATH', 'TEMPLATE']);
+    const output = document.createElement('div');
+    const copyChildren = (sourceNode, targetNode) => {
+      Array.from(sourceNode.childNodes).forEach((child) => {
+        if (child.nodeType === Node.TEXT_NODE) {
+          targetNode.appendChild(document.createTextNode(child.nodeValue || ''));
+          return;
+        }
+        if (child.nodeType !== Node.ELEMENT_NODE) return;
+        const tag = child.tagName.toUpperCase();
+        if (blocked.has(tag)) return;
+        if (!allowed.has(tag)) {
+          copyChildren(child, targetNode);
+          return;
+        }
+        const safeNode = document.createElement(tag.toLowerCase());
+        if (tag === 'A') {
+          const href = child.getAttribute('href');
+          try {
+            const safeUrl = new URL(href, document.baseURI);
+            if (safeUrl.protocol === 'https:' || safeUrl.protocol === 'http:') {
+              safeNode.setAttribute('href', safeUrl.href);
+              safeNode.setAttribute('target', '_blank');
+              safeNode.setAttribute('rel', 'noopener noreferrer');
+            }
+          } catch (_) {}
+        }
+        copyChildren(child, safeNode);
+        targetNode.appendChild(safeNode);
+      });
+    };
+    copyChildren(parsed.body, output);
+    return output.innerHTML;
+  }
+
+  function kmlFeatureDetailsHtml(props) {
+    const name = String(props.name || props.Name || '').trim();
+    const description = sanitizeKmlDescription(props.description);
+    if (!description) {
+      return name
+        ? `<div class="imp-kml-feature-details"><b>${esc(name)}</b></div>`
+        : '';
+    }
+    const folder = String(props.kml_folder_path || props.kml_folder_name || '').trim();
+    return `<section class="imp-kml-feature-details">
+      ${name ? `<b>${esc(name)}</b>` : ''}
+      ${folder ? `<div class="imp-kml-folder">Folder: ${esc(folder)}</div>` : ''}
+      <div class="imp-kml-description">${description}</div>
+    </section>`;
   }
 
   function bindImportedPlotSearch() {
@@ -126,7 +202,6 @@ export function initImportLayers(opts) {
 
     ensureImageToolsStyles();
     host.innerHTML = `
-      <button type="button" class="imp-fab" id="imp-fab" title="Import layer">+ Import</button>
       <div class="imp-panel" id="imp-panel" hidden>
         <header class="imp-panel-hd"><b>Import layers</b><button type="button" class="g imp-close" id="imp-close">✕</button></header>
         <div class="imp-drop" id="imp-drop">Drop a file or <label class="imp-browse">browse<input type="file" id="imp-file" accept=".geojson,.json,.kml,.kmz,.zip,.dxf,.shp" hidden></label><br><label class="imp-browse">select a .gdb folder<input type="file" id="imp-gdb-folder" webkitdirectory directory multiple hidden></label></div>
@@ -164,7 +239,6 @@ export function initImportLayers(opts) {
             <p class="note">Click the building outline on the map to add corners; use at least 3 points, then Save polygon. Repeat for each building. Export the saved layer as GeoJSON from the layer list.</p>
           </div>
         </details>
-        <div class="imp-role fld"><label>Role <select id="imp-role"><option value="viewer">Viewer</option><option value="officer">Officer</option></select></label></div>
         <div class="imp-filters fld"><label>Filter status <select id="imp-f-status"><option value="">All</option><option value="pending">Pending</option><option value="sanctioned">Sanctioned</option><option value="gunthewari">Gunthewari</option><option value="unauthorised">Unauthorised</option></select></label>
         <label style="margin-top:6px">Filter gat no. <input type="text" id="imp-f-gat" placeholder="e.g. 58/2"></label></div>
         <div id="imp-layer-list" class="imp-layer-list"></div>
@@ -177,16 +251,75 @@ export function initImportLayers(opts) {
       <div class="imp-modal" id="imp-epsg" hidden></div>
       <div class="imp-modal" id="imp-gdb" hidden></div>
       <div class="imp-modal" id="imp-feature-details" hidden></div>
+      <div class="imp-modal" id="imp-import-result" hidden role="dialog" aria-modal="true" aria-labelledby="imp-import-result-title"></div>
     `;
 
-    const roleSel = document.getElementById('imp-role');
-    roleSel.value = getRole();
-    roleSel.onchange = () => setRole(roleSel.value);
-
-    document.getElementById('imp-fab').onclick = () => {
-      const p = document.getElementById('imp-panel');
-      p.hidden = !p.hidden;
+    document.getElementById('imp-login-form').onsubmit = async (event) => {
+      event.preventDefault();
+      const username = document.getElementById('imp-login-username').value;
+      const passwordInput = document.getElementById('imp-login-password');
+      try {
+        await login(username, passwordInput.value);
+        passwordInput.value = '';
+        userId = getUserId();
+        updateAuthUI('Signed in successfully.');
+        closePortalAuthDialog();
+        if (canWrite()) openImportPanel();
+      } catch (error) {
+        updateAuthUI(error.message || String(error));
+      }
     };
+    document.getElementById('imp-logout').onclick = async () => {
+      try {
+        await logout();
+        userId = getUserId();
+        document.getElementById('imp-panel').hidden = true;
+        updateAuthUI('Signed out.');
+      } catch (error) {
+        updateAuthUI(error.message || String(error));
+      }
+    };
+    document.getElementById('imp-admin-user-form').onsubmit = async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      try {
+        await createAccount(
+          document.getElementById('imp-new-username').value,
+          document.getElementById('imp-new-password').value,
+          document.getElementById('imp-new-role').value
+        );
+        form.reset();
+        updateAuthUI('Account created.');
+      } catch (error) {
+        updateAuthUI(error.message || String(error));
+      }
+    };
+    document.getElementById('portal-auth-trigger').onclick = () => {
+      document.getElementById('portal-auth-dialog').hidden = false;
+      const user = getCurrentUser();
+      document.getElementById(user ? 'imp-logout' : 'imp-login-username')?.focus();
+    };
+    document.getElementById('portal-open-import').onclick = () => {
+      closePortalAuthDialog();
+      openImportPanel();
+    };
+    const sanctionedLayoutToggle = document.getElementById('imp-layout-layer-toggle');
+    sanctionedLayoutToggle.onchange = (event) => {
+      if (!event.target.matches('#imp-sanctioned-layouts')) return;
+      sanctionedLayoutsOnly = event.target.checked;
+      renderImportedLayoutLayerControl();
+      redrawAll();
+    };
+    document.getElementById('portal-auth-close').onclick = closePortalAuthDialog;
+    document.getElementById('portal-auth-dialog').onclick = (event) => {
+      if (event.target === event.currentTarget) closePortalAuthDialog();
+    };
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !document.getElementById('portal-auth-dialog').hidden) {
+        closePortalAuthDialog();
+      }
+    });
+
     document.getElementById('imp-close').onclick = () => {
       document.getElementById('imp-panel').hidden = true;
     };
@@ -200,18 +333,19 @@ export function initImportLayers(opts) {
     drop.ondrop = (e) => {
       e.preventDefault();
       drop.classList.remove('imp-drop-over');
+      if (!ensureWriteAccess()) return;
       const f = e.dataTransfer?.files?.[0];
       if (f) handleFile(f);
     };
     document.getElementById('imp-file').onchange = (e) => {
       const f = e.target.files?.[0];
-      if (f) handleFile(f);
+      if (f && ensureWriteAccess()) handleFile(f);
       e.target.value = '';
     };
     document.getElementById('imp-gdb-folder').onchange = async (e) => {
       const files = Array.from(e.target.files || []);
       e.target.value = '';
-      if (files?.length) await handleGdbFolder(files);
+      if (files?.length && ensureWriteAccess()) await handleGdbFolder(files);
     };
 
     document.getElementById('imp-f-status').onchange = (e) => {
@@ -256,6 +390,15 @@ export function initImportLayers(opts) {
     const style = document.createElement('style');
     style.id = 'imp-image-tools-style';
     style.textContent = `
+      .imp-auth{margin:8px 12px;padding:10px;border:1px solid var(--line,#d5d9d4);border-radius:6px;background:var(--pan,#fff)}
+      .imp-auth form{display:grid;gap:6px;margin:6px 0}
+      .imp-auth form[hidden]{display:none!important}
+      .imp-auth label{display:grid;gap:3px;font-size:11px;color:var(--mut,#5d6b73)}
+      .imp-auth input,.imp-auth select{width:100%}
+      .imp-auth button{justify-self:start}
+      .imp-auth p{margin:6px 0}
+      .imp-auth-locked{opacity:.55}
+      .imp-auth-locked .imp-browse{pointer-events:none}
       .imp-image-tools{margin:8px 0;padding:8px;border:1px solid var(--line,#d5d9d4);border-radius:5px}
       .imp-image-tools summary{font-weight:700;cursor:pointer}
       .imp-image-body{padding-top:8px}
@@ -266,6 +409,9 @@ export function initImportLayers(opts) {
       .imp-image-picks{display:flex;flex-wrap:wrap;gap:6px}
       .imp-image-opacity input{display:block;width:100%}
       .imp-image-status{min-height:1.4em}
+      #imp-layout-layer-toggle{margin:8px 0;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+      #imp-layout-layer-toggle[hidden]{display:none!important}
+      #imp-layout-layer-toggle .imp-layout-layer-note{margin:2px 4px 8px;font-size:11px;line-height:1.4}
       .imp-image-body .imp-actions{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
       .imp-image-body button:disabled{opacity:.5;cursor:not-allowed}
       .imp-gdb-rows{max-height:42vh;overflow:auto;border:1px solid var(--line,#d5d9d4);border-radius:5px;margin:10px 0}
@@ -299,6 +445,11 @@ export function initImportLayers(opts) {
       .imp-pdf-input{display:block;margin:10px 0}
       .imp-kml-status{display:block;margin:10px 0;font-size:12px}
       .imp-kml-status select{display:block;width:100%;margin-top:4px}
+      .imp-kml-feature-details{max-height:180px;overflow:auto;margin-top:8px;padding-top:7px;border-top:1px solid var(--line,#d5d9d4);overflow-wrap:anywhere;white-space:pre-wrap}
+      .imp-kml-folder{font-size:11px;color:var(--mut,#5d6b73);margin:3px 0 6px}
+      .imp-kml-description{font-size:12px;line-height:1.4}
+      .imp-kml-description table{border-collapse:collapse;max-width:100%}
+      .imp-kml-description td,.imp-kml-description th{border:1px solid var(--line,#d5d9d4);padding:3px 5px}
       .imp-kml-review{margin:10px 12px;padding:10px;border:1px solid var(--line,#d5d9d4);border-radius:6px;background:var(--pan,#fff)}
       .imp-kml-review[hidden]{display:none!important}
       .imp-kml-review h4{margin:0 0 6px;font-size:13px}
@@ -309,6 +460,9 @@ export function initImportLayers(opts) {
       .imp-kml-card button:disabled{opacity:.6;cursor:wait}
       .imp-kml-error{color:#c0392b}
       .imp-kml-error[hidden]{display:none}
+      .imp-result-success{color:#176b3a}
+      .imp-result-failure{color:#b42318}
+      .imp-result-details{margin:8px 0;padding-left:20px;line-height:1.5}
       .imp-detail-box{max-width:min(760px,96vw)}
       .imp-detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:12px 0}
       .imp-detail-item{padding:8px;border:1px solid var(--line,#d5d9d4);border-radius:5px;overflow-wrap:anywhere}
@@ -318,6 +472,67 @@ export function initImportLayers(opts) {
       @media(max-width:520px){.imp-image-bounds{grid-template-columns:1fr}}
     `;
     document.head.appendChild(style);
+  }
+
+  async function initializeAuthentication() {
+    try {
+      await restoreSession();
+      userId = getUserId();
+      updateAuthUI();
+    } catch (error) {
+      updateAuthUI(`Could not verify the saved session: ${error.message || String(error)}`);
+    }
+  }
+
+  function updateAuthUI(message = '') {
+    const user = getCurrentUser();
+    const authTrigger = document.getElementById('portal-auth-trigger');
+    const loginForm = document.getElementById('imp-login-form');
+    const sessionInfo = document.getElementById('imp-session-info');
+    const sessionLabel = document.getElementById('imp-session-label');
+    const importButton = document.getElementById('portal-open-import');
+    const adminForm = document.getElementById('imp-admin-user-form');
+    const status = document.getElementById('imp-auth-message');
+    const drop = document.getElementById('imp-drop');
+    if (!loginForm || !status) return;
+    if (authTrigger) {
+      authTrigger.textContent = user ? 'Account' : 'Login';
+      authTrigger.title = user ? `Signed in as ${user.username} (${user.role})` : 'Sign in to the GIS portal';
+      authTrigger.setAttribute('aria-label', authTrigger.title);
+    }
+    loginForm.hidden = !!user;
+    sessionInfo.hidden = !user;
+    if (importButton) importButton.hidden = !canWrite();
+    adminForm.hidden = user?.role !== 'admin';
+    if (sessionLabel) sessionLabel.textContent = user ? `Signed in as ${user.username} (${user.role})` : '';
+    status.textContent = message || (user
+      ? user.role === 'viewer'
+        ? 'Viewer access: saved layers are read-only.'
+        : 'You can import layouts and edit saved features.'
+      : 'Sign in with an officer or admin account to import. Viewers can browse saved layers.');
+    status.style.color = message && !/successfully|created\.|signed out/i.test(message) ? '#c0392b' : '';
+    if (drop) drop.classList.toggle('imp-auth-locked', !canWrite());
+    const pdfInput = document.getElementById('imp-kml-pdf');
+    if (pdfInput) pdfInput.disabled = !canWrite();
+    document.querySelector('.imp-image-tools')?.classList.toggle('imp-auth-locked', !canWrite());
+    renderLayerList();
+  }
+
+  function closePortalAuthDialog() {
+    const dialog = document.getElementById('portal-auth-dialog');
+    if (dialog) dialog.hidden = true;
+    document.getElementById('portal-auth-trigger')?.focus();
+  }
+
+  function ensureWriteAccess() {
+    if (canWrite()) return true;
+    updateAuthUI('Sign in with an officer or admin account before importing or editing.');
+    return false;
+  }
+
+  function openImportPanel() {
+    if (!ensureWriteAccess()) return;
+    document.getElementById('imp-panel').hidden = false;
   }
 
   function ensureImagePane() {
@@ -447,6 +662,7 @@ export function initImportLayers(opts) {
   }
 
   function startBuildingTrace() {
+    if (!ensureWriteAccess()) return;
     if (!imageOverlay || !map.hasLayer(imageOverlay)) {
       setImageStatus('Show the georeferenced image on the map before tracing.');
       return;
@@ -554,6 +770,7 @@ export function initImportLayers(opts) {
   }
 
   async function handleFile(file) {
+    if (!ensureWriteAccess()) return;
     showError('');
     try {
       const res = await parseImportFile(file);
@@ -581,6 +798,7 @@ export function initImportLayers(opts) {
   }
 
   async function handleGdbFolder(files) {
+    if (!ensureWriteAccess()) return;
     showError('');
     setImportProgress('Preparing the selected .gdb folder…');
     try {
@@ -791,6 +1009,30 @@ export function initImportLayers(opts) {
     el.textContent = msg;
   }
 
+  function showImportResult({ success, title, message, details = [] }) {
+    const modal = document.getElementById('imp-import-result');
+    if (!modal) return;
+    modal.innerHTML = `
+      <div class="imp-modal-box">
+        <h3 id="imp-import-result-title" class="${success ? 'imp-result-success' : 'imp-result-failure'}">${esc(title)}</h3>
+        <p role="${success ? 'status' : 'alert'}">${esc(message)}</p>
+        ${details.length
+          ? `<ul class="imp-result-details">${details.map((detail) => `<li>${esc(detail)}</li>`).join('')}</ul>`
+          : ''}
+        <div class="imp-actions"><button type="button" class="b" data-imp-result-close>Close</button></div>
+      </div>`;
+    modal.hidden = false;
+    const close = () => {
+      modal.hidden = true;
+      modal.innerHTML = '';
+    };
+    modal.onclick = (event) => {
+      if (event.target === modal ||
+          (event.target instanceof Element && event.target.closest('[data-imp-result-close]'))) close();
+    };
+    modal.querySelector('[data-imp-result-close]')?.focus();
+  }
+
   function showEpsgModal(filename) {
     const el = document.getElementById('imp-epsg');
     el.hidden = false;
@@ -982,10 +1224,15 @@ export function initImportLayers(opts) {
       [...layers.values()].filter(isImportedKmlRecord).forEach((rec) => {
         rec.fc.features.forEach((feature) => {
           const identity = kmlGeometryIdentity(feature.geometry);
-          if (identity) savedByGeometry.set(identity, feature.properties || {});
+          if (identity) {
+            const saved = savedByGeometry.get(identity) || [];
+            saved.push(feature.properties || {});
+            savedByGeometry.set(identity, saved);
+          }
         });
       });
     }
+
     const plotFeatures = isKml
       ? (fc.features || []).map((feature, index) => ({ feature, index }))
         .filter(({ feature }) =>
@@ -993,10 +1240,18 @@ export function initImportLayers(opts) {
           !isKmlLayoutBoundary(feature.properties || {})
         ).map((entry) => ({
           ...entry,
-          saved: savedByGeometry.get(kmlGeometryIdentity(entry.feature.geometry)) || {},
+          saved: (savedByGeometry.get(kmlGeometryIdentity(entry.feature.geometry)) || [])
+            .find((saved) => {
+              const incomingCode = normalizeLayoutKey(kmlPropertyValue(entry.feature.properties || {}, 'proposal_code'));
+              const savedCode = normalizeLayoutKey(kmlPropertyValue(saved, 'proposal_code'));
+              return incomingCode && savedCode && incomingCode === savedCode;
+            }) || {},
         }))
       : [];
     const hasSavedPdf = plotFeatures.length > 0 && plotFeatures.every(({ saved }) =>
+      !!saved.plan_file_url && saved.plan_file_url !== PLAN_PDF_URL
+    );
+    const hasAnySavedPdf = plotFeatures.some(({ saved }) =>
       !!saved.plan_file_url && saved.plan_file_url !== PLAN_PDF_URL
     );
     const kmlFields = [
@@ -1100,7 +1355,11 @@ export function initImportLayers(opts) {
       }
     };
     document.getElementById('imp-prev-ok').onclick = async () => {
+      if (!ensureWriteAccess()) return;
       const addButton = document.getElementById('imp-prev-ok');
+      let uploadedPdfName = '';
+      let uploadedPdfLocation = '';
+      let importCompleted = false;
       addButton.disabled = true;
       try {
         const enriched = enrichImportedFeatures(fc, filename, userId);
@@ -1148,21 +1407,60 @@ export function initImportLayers(opts) {
             const missingFields = [...new Set(plotsMissingRequiredFields.flatMap(({ missing }) => missing))];
             throw new Error(`Some plots are missing required identifiers: ${missingFields.join(', ')} (${missingCount} plot(s)). KML values are used automatically; enter a shared value above only to fill missing data.`);
           }
+          const layoutCodes = new Map();
+          plotFeatures.forEach(({ index }) => {
+            const proposalCode = String(enriched.features[index].properties.proposal_code || '').trim();
+            const layoutKey = normalizeLayoutKey(proposalCode);
+            if (layoutKey) layoutCodes.set(layoutKey, proposalCode);
+          });
+          if (layoutCodes.size !== 1) {
+            throw new Error('All plots in one layout must use the same proposal code so repeat uploads replace the correct layout.');
+          }
+          const [layoutKey, layoutProposalCode] = [...layoutCodes.entries()][0];
+          enriched.metadata = {
+            ...(enriched.metadata || {}),
+            layout_key: layoutKey,
+            layout_proposal_code: layoutProposalCode,
+          };
           const pdf = document.getElementById('imp-kml-pdf')?.files?.[0];
           if (pdf) {
             if (pdf.type !== 'application/pdf' && !/\.pdf$/i.test(pdf.name)) {
               throw new Error('Choose a PDF document.');
             }
+            setImportProgress(`Uploading PDF: ${pdf.name}`);
             const pdfUrl = await uploadPlanPdf(pdf);
+            uploadedPdfName = pdf.name;
+            uploadedPdfLocation = pdfUrl.startsWith('local-pdf:')
+              ? 'Saved in this browser profile'
+              : 'Uploaded to the GIS server';
             enriched.features.forEach((feature) => {
               if (!isKmlLayoutBoundary(feature.properties || {})) feature.properties.plan_file_url = pdfUrl;
             });
           }
         }
+        if (isKml) setImportProgress('Saving the KML layout and rendering it on the map…');
         if (isKml) await addKmlLayer(filename.replace(/\.[^.]+$/, ''), enriched, filename);
         else await addLayer(filename.replace(/\.[^.]+$/, ''), enriched, filename);
+        importCompleted = true;
+        setImportProgress('');
         if (isKml) {
           el.innerHTML = `<h4>KML plots saved</h4><p class="note">${plotFeatures.length} plot(s) and their details are now on the map.</p>`;
+          const pdfResult = uploadedPdfName
+            ? `PDF attached: ${uploadedPdfName} (${uploadedPdfLocation}).`
+            : hasAnySavedPdf
+              ? 'No new PDF selected; existing PDFs were retained for plots whose geometries matched.'
+              : 'No PDF selected; the layout was saved without a new PDF attachment.';
+          showImportResult({
+            success: true,
+            title: 'KML import completed',
+            message: 'The layout was saved successfully and rendered on the map.',
+            details: [
+              `KML file: ${filename}`,
+              `Features: ${enriched.features.length}`,
+              `Plots: ${plotFeatures.length}`,
+              pdfResult,
+            ],
+          });
           const pdfInput = document.getElementById('imp-kml-pdf');
           if (pdfInput) {
             pdfInput.value = '';
@@ -1172,6 +1470,7 @@ export function initImportLayers(opts) {
           el.hidden = true;
         }
       } catch (error) {
+        setImportProgress('');
         addButton.disabled = false;
         const message = error.message || String(error);
         const inlineError = isKml && el.querySelector('.imp-kml-error');
@@ -1180,6 +1479,25 @@ export function initImportLayers(opts) {
           inlineError.hidden = false;
         } else {
           showError(message);
+        }
+        if (isKml) {
+          const details = [];
+          if (uploadedPdfName) {
+            details.push(`PDF uploaded: ${uploadedPdfName} (${uploadedPdfLocation}).`);
+            if (!importCompleted) {
+              details.push('KML save/render did not complete; verify the map and layer list before retrying.');
+            }
+          } else if (document.getElementById('imp-kml-pdf')?.files?.length) {
+            details.push('PDF attachment did not complete successfully.');
+          } else {
+            details.push('No new PDF was uploaded.');
+          }
+          showImportResult({
+            success: false,
+            title: 'KML import did not complete',
+            message,
+            details,
+          });
         }
       }
     };
@@ -1242,15 +1560,159 @@ export function initImportLayers(opts) {
       <div>Proposal: ${esc(props.proposal_code || '—')} · Permit: ${esc(props.permit_no || '—')}</div>
       <div>Owner: ${esc(props.owner_name || '—')}</div>
       <div>Plot / built-up: ${esc(props.plot_area || '—')} / ${esc(props.built_up_area || '—')}</div>
+      ${/\.(?:kml|kmz)$/i.test(String(props.source_file || '')) ? kmlFeatureDetailsHtml(props) : ''}
       <button type="button" class="g imp-view-det" data-imp-det="1">View details</button>
     </div>`;
   }
 
+  function pointSegmentDistanceSquared(point, start, end) {
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
+    if (dx === 0 && dy === 0) {
+      const px = point.x - start.x;
+      const py = point.y - start.y;
+      return px * px + py * py;
+    }
+    const t = Math.max(0, Math.min(1,
+      ((point.x - start.x) * dx + (point.y - start.y) * dy) / (dx * dx + dy * dy)
+    ));
+    const px = start.x + t * dx - point.x;
+    const py = start.y + t * dy - point.y;
+    return px * px + py * py;
+  }
+
+  function ringAreaInPixels(ring) {
+    let area = 0;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const a = map.latLngToLayerPoint([ring[j][1], ring[j][0]]);
+      const b = map.latLngToLayerPoint([ring[i][1], ring[i][0]]);
+      area += a.x * b.y - b.x * a.y;
+    }
+    return Math.abs(area) / 2;
+  }
+
+  function pointInRing(point, ring) {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const a = map.latLngToLayerPoint([ring[j][1], ring[j][0]]);
+      const b = map.latLngToLayerPoint([ring[i][1], ring[i][0]]);
+      if (pointSegmentDistanceSquared(point, a, b) <= 64) return true;
+      if ((b.y > point.y) !== (a.y > point.y) &&
+        point.x < ((a.x - b.x) * (point.y - b.y)) / (a.y - b.y) + b.x) {
+        inside = !inside;
+      }
+    }
+    return inside;
+  }
+
+  function lineHit(point, coordinates) {
+    for (let i = 1; i < coordinates.length; i++) {
+      const a = map.latLngToLayerPoint([coordinates[i - 1][1], coordinates[i - 1][0]]);
+      const b = map.latLngToLayerPoint([coordinates[i][1], coordinates[i][0]]);
+      if (pointSegmentDistanceSquared(point, a, b) <= 144) return true;
+    }
+    return false;
+  }
+
+  function kmlGeometryHit(geometry, point) {
+    if (!geometry) return null;
+    const hits = [];
+    const addLineHit = (coordinates) => {
+      if (lineHit(point, coordinates)) hits.push({ kind: 1, area: 0 });
+    };
+    const addPolygonHit = (rings) => {
+      const outer = rings[0];
+      if (!outer?.length || !pointInRing(point, outer)) return;
+      if (rings.slice(1).some((ring) => pointInRing(point, ring))) return;
+      const area = Math.max(0, ringAreaInPixels(outer) -
+        rings.slice(1).reduce((total, ring) => total + ringAreaInPixels(ring), 0));
+      hits.push({ kind: 2, area });
+    };
+
+    switch (geometry.type) {
+      case 'Point': {
+        const location = map.latLngToLayerPoint([geometry.coordinates[1], geometry.coordinates[0]]);
+        if (location.distanceTo(point) <= 12) hits.push({ kind: 0, area: 0 });
+        break;
+      }
+      case 'MultiPoint':
+        geometry.coordinates.forEach((coordinates) => {
+          const location = map.latLngToLayerPoint([coordinates[1], coordinates[0]]);
+          if (location.distanceTo(point) <= 12) hits.push({ kind: 0, area: 0 });
+        });
+        break;
+      case 'LineString':
+        addLineHit(geometry.coordinates);
+        break;
+      case 'MultiLineString':
+        geometry.coordinates.forEach(addLineHit);
+        break;
+      case 'Polygon':
+        addPolygonHit(geometry.coordinates);
+        break;
+      case 'MultiPolygon':
+        geometry.coordinates.forEach(addPolygonHit);
+        break;
+      case 'GeometryCollection':
+        (geometry.geometries || []).forEach((part) => {
+          const hit = kmlGeometryHit(part, point);
+          if (hit) hits.push(hit);
+        });
+        break;
+      default:
+        break;
+    }
+    return hits.sort((a, b) => a.kind - b.kind || a.area - b.area)[0] || null;
+  }
+
+  function findMostSpecificKmlFeature(latlng, preferred) {
+    const point = map.latLngToLayerPoint(latlng);
+    const candidates = [];
+    layers.forEach((rec) => {
+      if (!rec.visible || !map.hasLayer(rec.group) || !isImportedKmlRecord(rec)) return;
+      (rec.fc.features || []).forEach((feature) => {
+        if (!feature.geometry || !featurePassesFilter(feature.properties || {})) return;
+        const hit = kmlGeometryHit(feature.geometry, point);
+        if (!hit) return;
+        candidates.push({
+          rec,
+          feature,
+          hit,
+          boundary: isKmlLayoutBoundary(feature.properties || {}),
+          preferred: rec.id === preferred.recId && feature === preferred.feature,
+        });
+      });
+    });
+    candidates.sort((a, b) =>
+      Number(a.boundary) - Number(b.boundary) ||
+      a.hit.kind - b.hit.kind ||
+      a.hit.area - b.hit.area ||
+      Number(b.preferred) - Number(a.preferred)
+    );
+    return candidates[0] || {
+      rec: layers.get(preferred.recId),
+      feature: preferred.feature,
+    };
+  }
+
   function wireFeatureClick(layer, layerId, feature) {
-    if (isKmlLayoutBoundary(feature.properties || {})) return;
+    const isKmlFeature = /\.(?:kml|kmz)$/i.test(String(feature.properties?.source_file || ''));
+    if (isKmlLayoutBoundary(feature.properties || {}) && !isKmlFeature) return;
     layer.on('click', (e) => {
       L.DomEvent.stopPropagation(e);
       const f = feature;
+      if (isKmlFeature) {
+        const selected = findMostSpecificKmlFeature(e.latlng, { recId: layerId, feature: f });
+        const popup = L.popup({ maxWidth: 360, maxHeight: 340 })
+          .setLatLng(e.latlng)
+          .setContent(popupHtml(selected.feature.properties || {}, selected.rec, selected.feature))
+          .openOn(map);
+        setTimeout(() => {
+          const det = popup.getElement()?.querySelector('[data-imp-det]');
+          if (det) det.onclick = () => showFeatureDetails(selected.feature, selected.rec.id);
+        }, 0);
+        return;
+      }
       layer.unbindPopup();
       layer.bindPopup(popupHtml(f.properties || {}, layers.get(layerId), f)).openPopup(e.latlng);
       setTimeout(() => {
@@ -1265,7 +1727,7 @@ export function initImportLayers(opts) {
     });
   }
 
-  async function showFeatureDetails(feature) {
+  async function showFeatureDetails(feature, layerId) {
     const p = feature.properties || {};
     const fields = [
       ['Status', p.status || 'pending'],
@@ -1296,7 +1758,10 @@ export function initImportLayers(opts) {
             ? '<iframe data-imp-pdf-frame title="Attached plot document"></iframe><a data-imp-pdf-link target="_blank" rel="noopener">Open PDF in a new tab</a>'
             : '<p class="note">No PDF was attached to this plot during import.</p>'}
         </section>
-        <div class="imp-actions"><button type="button" class="b" data-imp-details-close>Close</button></div>
+        <div class="imp-actions">
+          ${layerId && canWrite() ? '<button type="button" class="g" data-imp-details-edit>Edit fields</button>' : ''}
+          <button type="button" class="b" data-imp-details-close>Close</button>
+        </div>
       </div>`;
     modal.hidden = false;
     if (pdfUrl) {
@@ -1319,6 +1784,11 @@ export function initImportLayers(opts) {
     const close = () => {
       modal.hidden = true;
       modal.innerHTML = '';
+    };
+    const edit = modal.querySelector('[data-imp-details-edit]');
+    if (edit) edit.onclick = () => {
+      close();
+      showAttrPanel(layerId, feature, false);
     };
     modal.onclick = (event) => {
       if (event.target === modal ||
@@ -1343,26 +1813,27 @@ export function initImportLayers(opts) {
         <dl class="imp-gdb-attrs">${rows || '<p>No attributes.</p>'}</dl>`;
       return;
     }
-    const role = getRole();
     const fields = ATTRIBUTE_FIELDS.filter((k) => k !== 'updated_at' && k !== 'updated_by');
     const isKml = /\.(?:kml|kmz)$/i.test(String(p.source_file || ''));
+    const disabled = canWrite() ? '' : 'disabled';
     let html = `<b>Feature ${esc(feature.id)}</b>`;
     for (const k of fields) {
-      const ro = k === 'status' && role !== 'officer' && !isKml ? 'disabled' : '';
       const val = p[k] ?? '';
       if (k === 'status') {
-        html += `<div class="fld"><label>${k} <select data-imp-k="${k}" ${ro}>
+        html += `<div class="fld"><label>${k} <select data-imp-k="${k}" ${disabled}>
           <option value="pending" ${val === 'pending' ? 'selected' : ''}>pending</option>
           <option value="sanctioned" ${val === 'sanctioned' ? 'selected' : ''}>sanctioned</option>
           <option value="gunthewari" ${val === 'gunthewari' ? 'selected' : ''}>gunthewari</option>
           <option value="unauthorised" ${val === 'unauthorised' ? 'selected' : ''}>unauthorised</option>
         </select></label></div>`;
       } else {
-        html += `<div class="fld"><label>${k} <input type="text" data-imp-k="${k}" value="${esc(val)}"></label></div>`;
+        html += `<div class="fld"><label>${k} <input type="text" data-imp-k="${k}" value="${esc(val)}" ${disabled}></label></div>`;
       }
     }
-    html += `<button type="button" class="b" id="imp-save-feat">Save feature</button>`;
-    if (editAll) html += `<button type="button" class="g" id="imp-bulk-status">Bulk status (whole layer)</button>`;
+    if (canWrite()) {
+      html += `<button type="button" class="b" id="imp-save-feat">Save feature</button>`;
+      if (editAll) html += `<button type="button" class="g" id="imp-bulk-status">Bulk status (whole layer)</button>`;
+    }
     host.innerHTML = html;
     const planUrl = p.plan_file_url || PLAN_PDF_URL;
     host.insertAdjacentHTML('beforeend', `
@@ -1385,15 +1856,16 @@ export function initImportLayers(opts) {
       section.appendChild(message);
     });
 
-    document.getElementById('imp-save-feat').onclick = () => saveFeatureProps(layerId, feature.id);
+    const saveButton = document.getElementById('imp-save-feat');
+    if (saveButton) saveButton.onclick = () => saveFeatureProps(layerId, feature.id);
     const bulk = document.getElementById('imp-bulk-status');
     if (bulk) bulk.onclick = () => bulkStatus(layerId);
   }
 
   async function saveFeatureProps(layerId, featureId) {
+    if (!ensureWriteAccess()) return;
     const rec = layers.get(layerId);
     if (!rec) return;
-    const role = getRole();
     const inputs = document.querySelectorAll('#imp-attr [data-imp-k]');
     const feat = rec.fc.features.find((f) => String(f.id) === String(featureId));
     if (!feat) return;
@@ -1403,8 +1875,8 @@ export function initImportLayers(opts) {
       let v = inp.value;
       const isKml = /\.(?:kml|kmz)$/i.test(String(prev.source_file || ''));
       if (k === 'status' && !isKml) {
-        if (v === 'sanctioned' && role !== 'officer') {
-          alert('Only officers can set status to sanctioned.');
+        if (v === 'sanctioned' && !canWrite()) {
+          alert('Only officers or admins can set status to sanctioned.');
           inp.value = prev.status || 'pending';
           return;
         }
@@ -1416,18 +1888,19 @@ export function initImportLayers(opts) {
     feat.properties.updated_at = new Date().toISOString();
     await persistLayer(rec);
     redrawLayer(rec);
+    renderLayerList();
   }
 
   async function bulkStatus(layerId) {
+    if (!ensureWriteAccess()) return;
     const rec = layers.get(layerId);
     if (!rec) return;
-    const role = getRole();
     const st = document.querySelector('#imp-attr [data-imp-k="status"]')?.value || 'pending';
     const isKml = rec.fc.features.some((feature) =>
       /\.(?:kml|kmz)$/i.test(String(feature.properties?.source_file || ''))
     );
-    if (st === 'sanctioned' && role !== 'officer' && !isKml) {
-      alert('Only officers can set sanctioned.');
+    if (st === 'sanctioned' && !canWrite() && !isKml) {
+      alert('Only officers or admins can set sanctioned.');
       return;
     }
     rec.fc.features.forEach((f) => {
@@ -1438,6 +1911,7 @@ export function initImportLayers(opts) {
     });
     await persistLayer(rec);
     redrawLayer(rec);
+    renderLayerList();
   }
 
   async function persistLayer(rec) {
@@ -1447,19 +1921,33 @@ export function initImportLayers(opts) {
       geojson: rec.fc,
       userId,
     };
-    if (rec.gdb) await saveLayerRemote(payload);
-    else await saveLayer(payload);
+    const saved = rec.gdb
+      ? await saveLayerRemote(payload)
+      : rec.fc.metadata?.layout_key
+        ? await replaceKmlLayout(payload, rec.fc.metadata.layout_key)
+        : await saveLayer(payload);
+    if (saved?.id && saved.id !== rec.id) {
+      layers.delete(rec.id);
+      rec.id = saved.id;
+      layers.set(rec.id, rec);
+      redrawLayer(rec);
+    }
+    rec.updated_at = saved?.updated_at || new Date().toISOString();
+    return saved;
   }
 
   function redrawLayer(rec) {
     rec.group.clearLayers();
     const token = (rec.renderToken || 0) + 1;
     rec.renderToken = token;
+    const isKml = isImportedKmlRecord(rec);
+    const showWholeSanctionedLayout = isKml && sanctionedLayoutsOnly && hasSanctionedLayout(rec);
     const filtered = {
       type: 'FeatureCollection',
       features: rec.gdb
         ? rec.fc.features
-        : rec.fc.features.filter((f) => featurePassesFilter(f.properties)),
+        : rec.fc.features.filter((f) => showWholeSanctionedLayout ||
+          (!sanctionedLayoutsOnly || !isKml) && featurePassesFilter(f.properties)),
     };
     if (rec.gdb) {
       rec.layer = rec.group;
@@ -1494,6 +1982,7 @@ export function initImportLayers(opts) {
     const gj = L.geoJSON(filtered, {
       pane: 'importPane',
       style: styleFn,
+      clickTolerance: isImportedKmlRecord(rec) ? 10 : 3,
       onEachFeature: (f, l) => {
         l.feature = f;
         wireFeatureClick(l, rec.id, f);
@@ -1501,6 +1990,11 @@ export function initImportLayers(opts) {
     });
     gj.addTo(rec.group);
     rec.layer = gj;
+    if (rec.visible && (!sanctionedLayoutsOnly || !isKml || showWholeSanctionedLayout)) {
+      rec.group.addTo(map);
+    } else {
+      map.removeLayer(rec.group);
+    }
   }
 
   function redrawAll() {
@@ -1517,7 +2011,7 @@ export function initImportLayers(opts) {
       fill: true,
     };
     if (gdb) fc.metadata = { ...(fc.metadata || {}), displayStyle: style };
-    const rec = { id, name, group, layer: null, fc, visible: true, gdb, style };
+    const rec = { id, name, group, layer: null, fc, visible: true, gdb, style, updated_at: new Date().toISOString() };
     layers.set(id, rec);
     redrawLayer(rec);
     try {
@@ -1545,6 +2039,15 @@ export function initImportLayers(opts) {
     );
   }
 
+  function layoutKeyForRecord(rec) {
+    const storedKey = normalizeLayoutKey(rec.fc.metadata?.layout_key);
+    if (storedKey) return storedKey;
+    const keys = new Set((rec.fc.features || [])
+      .map((feature) => normalizeLayoutKey(kmlPropertyValue(feature.properties || {}, 'proposal_code')))
+      .filter(Boolean));
+    return keys.size === 1 ? [...keys][0] : '';
+  }
+
   function searchImportedPlots(query) {
     const matches = [];
     layers.forEach((rec) => {
@@ -1558,11 +2061,13 @@ export function initImportLayers(opts) {
     });
     if (!matches.length) return false;
 
-    if (filters.status || filters.gat_no) {
+    if (filters.status || filters.gat_no || sanctionedLayoutsOnly) {
       filters.status = '';
       filters.gat_no = '';
       document.getElementById('imp-f-status').value = '';
       document.getElementById('imp-f-gat').value = '';
+      sanctionedLayoutsOnly = false;
+      renderImportedLayoutLayerControl();
       redrawAll();
     }
 
@@ -1582,7 +2087,7 @@ export function initImportLayers(opts) {
     });
     if (!bounds.isValid()) return false;
     map.fitBounds(bounds.pad(0.12), { maxZoom: 17 });
-    if (matches.length === 1) showFeatureDetails(matches[0].feature);
+    if (matches.length === 1) showFeatureDetails(matches[0].feature, matches[0].rec.id);
     const status = document.getElementById('sb');
     if (status) {
       status.textContent = matches.length === 1
@@ -1594,14 +2099,13 @@ export function initImportLayers(opts) {
 
   async function addKmlLayer(name, fc, sourceFile) {
     const incoming = fc.features || [];
-    const identities = new Set(incoming.map((feature) => kmlGeometryIdentity(feature.geometry)).filter(Boolean));
+    const layoutKey = normalizeLayoutKey(fc.metadata?.layout_key);
+    if (!layoutKey) throw new Error('This KML layout has no valid proposal-code identity.');
     const existing = [...layers.values()].filter(isImportedKmlRecord);
-    const sameName = existing.find((rec) => rec.name === name);
-    const overlap = existing.map((rec) => ({
-      rec,
-      count: rec.fc.features.filter((feature) => identities.has(kmlGeometryIdentity(feature.geometry))).length,
-    })).sort((a, b) => b.count - a.count)[0];
-    const target = sameName || (overlap?.count ? overlap.rec : null);
+    const matches = existing
+      .filter((rec) => layoutKeyForRecord(rec) === layoutKey)
+      .sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')));
+    const target = matches[0];
     filters.status = '';
     filters.gat_no = '';
     document.getElementById('imp-f-status').value = '';
@@ -1611,13 +2115,19 @@ export function initImportLayers(opts) {
       return addLayer(name, fc, sourceFile);
     }
 
-    const originals = new Map(existing.map((rec) => [rec, rec.fc]));
-    const changed = new Set();
-    const empty = [];
+    const originals = new Map(matches.map((rec) => [rec, {
+      id: rec.id,
+      fc: rec.fc,
+      name: rec.name,
+      updated_at: rec.updated_at,
+      visible: rec.visible,
+    }]));
     const previousByGeometry = new Map();
-    existing.forEach((rec) => rec.fc.features.forEach((feature) => {
+    matches.forEach((rec) => rec.fc.features.forEach((feature) => {
       const identity = kmlGeometryIdentity(feature.geometry);
-      if (identity) previousByGeometry.set(identity, feature.properties || {});
+      if (identity && !previousByGeometry.has(identity)) {
+        previousByGeometry.set(identity, feature.properties || {});
+      }
     }));
     incoming.forEach((feature) => {
       const previous = previousByGeometry.get(kmlGeometryIdentity(feature.geometry));
@@ -1625,37 +2135,38 @@ export function initImportLayers(opts) {
         feature.properties = mergeKmlFeatureProperties(previous, feature.properties || {}, PLAN_PDF_URL);
       }
     });
-    existing.forEach((rec) => {
-      const remaining = rec.fc.features.filter((feature) =>
-        !identities.has(kmlGeometryIdentity(feature.geometry))
-      );
-      if (rec === target) {
-        rec.fc = { ...rec.fc, ...fc, features: [...remaining, ...incoming] };
-        rec.name = name;
-        changed.add(rec);
-      } else if (remaining.length !== rec.fc.features.length) {
-        rec.fc = { ...rec.fc, features: remaining };
-        if (remaining.length) changed.add(rec);
-        else empty.push(rec);
-      }
-    });
+    target.fc = {
+      ...target.fc,
+      ...fc,
+      metadata: { ...(fc.metadata || {}), layout_key: layoutKey },
+      features: incoming,
+    };
+    target.name = name;
+    target.updated_at = new Date().toISOString();
 
     target.visible = true;
     target.group.addTo(map);
     redrawAll();
     try {
-      for (const rec of changed) await persistLayer(rec);
-      for (const rec of empty) {
+      const saved = await persistLayer(target);
+      const serverRemovedIds = new Set(saved?.removed_ids || []);
+      for (const rec of matches.slice(1)) {
         rec.renderToken = (rec.renderToken || 0) + 1;
         map.removeLayer(rec.group);
         layers.delete(rec.id);
-        await deleteLayer(rec.id);
+        if (!serverRemovedIds.has(rec.id)) await deleteLayer(rec.id);
       }
     } catch (error) {
       originals.forEach((original, rec) => {
-        rec.fc = original;
+        layers.delete(rec.id);
+        rec.id = original.id;
+        rec.fc = original.fc;
+        rec.name = original.name;
+        rec.updated_at = original.updated_at;
+        rec.visible = original.visible;
         layers.set(rec.id, rec);
-        rec.group.addTo(map);
+        if (rec.visible) rec.group.addTo(map);
+        else map.removeLayer(rec.group);
       });
       redrawAll();
       renderLayerList();
@@ -1671,6 +2182,7 @@ export function initImportLayers(opts) {
   }
 
   function renderLayerList() {
+    renderImportedLayoutLayerControl();
     const host = document.getElementById('imp-layer-list');
     if (!host) return;
     if (!layers.size) {
@@ -1683,11 +2195,11 @@ export function initImportLayers(opts) {
       <div class="imp-layer-row${rec.gdb ? ' imp-layer-row-gdb' : ''}">
         <label><input type="checkbox" data-imp-vis="${rec.id}" ${rec.visible ? 'checked' : ''}> ${esc(rec.name)}</label>
         <button type="button" class="g" data-imp-exp="${rec.id}">Export</button>
-        <button type="button" class="g" data-imp-del="${rec.id}">Delete</button>
+        <button type="button" class="g" data-imp-del="${rec.id}" ${canWrite() ? '' : 'disabled'}>Delete</button>
         ${rec.gdb ? `<div class="imp-gdb-style">
-          <label>Colour <input type="color" data-imp-color="${rec.id}" value="${esc(rec.style.color)}"></label>
-          <label>Outline <input type="range" min="1" max="6" step="0.5" data-imp-weight="${rec.id}" value="${rec.style.weight}"></label>
-          <label>Fill <input type="checkbox" data-imp-fill="${rec.id}" ${rec.style.fill ? 'checked' : ''}></label>
+          <label>Colour <input type="color" data-imp-color="${rec.id}" value="${esc(rec.style.color)}" ${canWrite() ? '' : 'disabled'}></label>
+          <label>Outline <input type="range" min="1" max="6" step="0.5" data-imp-weight="${rec.id}" value="${rec.style.weight}" ${canWrite() ? '' : 'disabled'}></label>
+          <label>Fill <input type="checkbox" data-imp-fill="${rec.id}" ${rec.style.fill ? 'checked' : ''} ${canWrite() ? '' : 'disabled'}></label>
         </div>` : ''}
       </div>`
       )
@@ -1697,8 +2209,11 @@ export function initImportLayers(opts) {
         const rec = layers.get(cb.dataset.impVis);
         if (!rec) return;
         rec.visible = cb.checked;
-        if (rec.visible) rec.group.addTo(map);
-        else map.removeLayer(rec.group);
+        if (rec.visible && (!sanctionedLayoutsOnly || !isImportedKmlRecord(rec) || hasSanctionedLayout(rec))) {
+          rec.group.addTo(map);
+        } else {
+          map.removeLayer(rec.group);
+        }
       };
     });
     host.querySelectorAll('[data-imp-exp]').forEach((btn) => {
@@ -1709,6 +2224,7 @@ export function initImportLayers(opts) {
     });
     host.querySelectorAll('[data-imp-del]').forEach((btn) => {
       btn.onclick = async () => {
+        if (!ensureWriteAccess()) return;
         const rec = layers.get(btn.dataset.impDel);
         if (!rec || !confirm('Delete this imported layer?')) return;
         rec.renderToken = (rec.renderToken || 0) + 1;
@@ -1725,7 +2241,30 @@ export function initImportLayers(opts) {
     });
   }
 
+  function renderImportedLayoutLayerControl() {
+    const host = document.getElementById('imp-layout-layer-toggle');
+    if (!host) return;
+    const records = [...layers.values()].filter(isImportedKmlRecord);
+    if (!records.length) {
+      host.hidden = true;
+      host.innerHTML = '';
+      return;
+    }
+    const sanctionedCount = records.filter(hasSanctionedLayout).length;
+    host.hidden = false;
+    host.innerHTML = `
+      <div class="tg-panel-hd">Imported layouts</div>
+      <label class="tg-chk">
+        <input id="imp-sanctioned-layouts" type="checkbox" ${sanctionedLayoutsOnly ? 'checked' : ''} ${sanctionedCount ? '' : 'disabled'}>
+        <span>Sanctioned layouts</span><b>[${sanctionedCount}]</b>
+      </label>
+      <p class="note imp-layout-layer-note">${sanctionedCount
+        ? 'Select to show the full KML layer for each layout with sanctioned plots.'
+        : 'No imported KML layouts have sanctioned plots.'}</p>`;
+  }
+
   function updateGdbStyle(input, persist = false) {
+    if (!ensureWriteAccess()) return;
     const id = input.dataset.impColor || input.dataset.impWeight || input.dataset.impFill;
     const rec = layers.get(id);
     if (!rec?.gdb) return;
@@ -1780,6 +2319,7 @@ export function initImportLayers(opts) {
         layer: null,
         fc: full.geojson,
         visible: true,
+        updated_at: meta.updated_at,
         gdb: full.geojson.metadata?.source === 'file-geodatabase',
         style: full.geojson.metadata?.displayStyle || {
           color: '#1769aa',

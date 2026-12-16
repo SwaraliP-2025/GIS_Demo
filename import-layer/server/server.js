@@ -7,9 +7,22 @@ import fs from 'fs';
 import os from 'os';
 import { execFile } from 'child_process';
 import { promisify } from 'util';
+import {
+  createSessionStore,
+  hashPassword,
+  isValidRole,
+  normalizeUsername,
+  verifyPassword,
+} from './auth.js';
+import { PLAN_PDF_URL } from '../constants.js';
+import {
+  kmlGeometryIdentity,
+  mergeKmlFeatureProperties,
+  normalizeLayoutKey,
+} from '../kmlFeatureUtils.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const dataDir = path.join(__dirname, 'data');
+const dataDir = path.resolve(process.env.CSMRDA_DATA_DIR || path.join(__dirname, 'data'));
 const attachmentsDir = path.join(dataDir, 'attachments');
 const layersFile = path.join(dataDir, 'layers.json');
 const auditFile = path.join(dataDir, 'audit.json');
@@ -18,6 +31,8 @@ const planPdfFile = 'E:\\Drive E Data\\MIPL Docs\\CSMRDA\\GIS\\1786876296_AMRDA-
 const execFileAsync = promisify(execFile);
 const gdbSessions = new Map();
 const GDB_SESSION_TTL_MS = 60 * 60 * 1000;
+const usersFile = path.join(dataDir, 'users.json');
+const authSessions = createSessionStore();
 
 if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
 if (!fs.existsSync(attachmentsDir)) fs.mkdirSync(attachmentsDir, { recursive: true });
@@ -51,11 +66,100 @@ function saveAudit(audit) {
   writeJson(auditFile, audit);
 }
 
+function loadUsers() {
+  if (!fs.existsSync(usersFile)) return { users: {} };
+  const store = JSON.parse(fs.readFileSync(usersFile, 'utf8'));
+  if (!store || !store.users || typeof store.users !== 'object' || Array.isArray(store.users)) {
+    throw new Error('The account store is invalid; refusing to authenticate users.');
+  }
+  return store;
+}
+
+function saveUsers(store) {
+  const temporaryFile = `${usersFile}.${process.pid}.tmp`;
+  fs.writeFileSync(temporaryFile, `${JSON.stringify(store, null, 2)}\n`, { flag: 'wx', mode: 0o600 });
+  fs.renameSync(temporaryFile, usersFile);
+}
+
+function requireAuth(req, res, next) {
+  const authorization = req.get('authorization') || '';
+  const match = /^Bearer ([a-f0-9]{64})$/i.exec(authorization);
+  if (!match) return res.status(401).json({ error: 'Sign in is required.' });
+  const session = authSessions.get(match[1]);
+  const account = session && loadUsers().users[session.username];
+  if (!account) return res.status(401).json({ error: 'Your session has expired. Sign in again.' });
+  req.authToken = match[1];
+  req.user = account;
+  next();
+}
+
+function requireRole(...roles) {
+  return (req, res, next) => requireAuth(req, res, () => {
+    if (!roles.includes(req.user.role)) {
+      return res.status(403).json({ error: 'Your account does not have permission to perform this action.' });
+    }
+    next();
+  });
+}
+
 const app = express();
 app.use(cors());
 app.use(express.json({ limit: '200mb' }));
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, store: 'json' }));
+
+app.post('/api/auth/login', async (req, res) => {
+  const username = normalizeUsername(req.body?.username);
+  const password = req.body?.password;
+  if (typeof password !== 'string' || password.length > 1024) {
+    return res.status(400).json({ error: 'Enter a valid username and password.' });
+  }
+  const account = loadUsers().users[username];
+  if (!account || !await verifyPassword(password, account)) {
+    return res.status(401).json({ error: 'Invalid username or password.' });
+  }
+  const session = authSessions.create(username);
+  res.json({
+    token: session.token,
+    expiresAt: session.expiresAt,
+    user: { username: account.username, role: account.role },
+  });
+});
+
+app.get('/api/auth/me', requireAuth, (req, res) => {
+  res.json({ user: { username: req.user.username, role: req.user.role } });
+});
+
+app.post('/api/auth/logout', requireAuth, (req, res) => {
+  authSessions.delete(req.authToken);
+  res.json({ ok: true });
+});
+
+app.post('/api/admin/users', requireRole('admin'), async (req, res) => {
+  const username = normalizeUsername(req.body?.username);
+  const { password, role } = req.body || {};
+  if (!/^[a-z0-9._-]{3,48}$/.test(username)) {
+    return res.status(400).json({ error: 'Username must be 3-48 characters: letters, numbers, dot, underscore or hyphen.' });
+  }
+  if (!isValidRole(role)) {
+    return res.status(400).json({ error: 'Role must be admin, officer, or viewer.' });
+  }
+  if (typeof password !== 'string' || password.length < 12 || password.length > 1024) {
+    return res.status(400).json({ error: 'Password must be between 12 and 1024 characters.' });
+  }
+  const store = loadUsers();
+  if (store.users[username]) return res.status(409).json({ error: 'That username already exists.' });
+  const credentials = await hashPassword(password);
+  store.users[username] = {
+    username,
+    role,
+    ...credentials,
+    createdAt: new Date().toISOString(),
+    createdBy: req.user.username,
+  };
+  saveUsers(store);
+  res.status(201).json({ user: { username, role } });
+});
 
 app.get('/api/plan-pdf', (_req, res) => {
   res.sendFile(planPdfFile);
@@ -63,6 +167,7 @@ app.get('/api/plan-pdf', (_req, res) => {
 
 app.post(
   '/api/attachments',
+  requireRole('admin', 'officer'),
   express.raw({ type: 'application/pdf', limit: '50mb' }),
   (req, res) => {
     if (!Buffer.isBuffer(req.body) || !req.body.subarray(0, 5).equals(Buffer.from('%PDF-'))) {
@@ -83,6 +188,7 @@ app.get('/api/attachments/:id', (req, res) => {
 
 app.post(
   '/api/gdb/sessions',
+  requireRole('admin', 'officer'),
   express.raw({ type: ['application/zip', 'application/octet-stream'], limit: '1gb' }),
   async (req, res) => {
     const id = randomUUID();
@@ -110,7 +216,7 @@ app.post(
   }
 );
 
-app.post('/api/gdb/sessions/:id/layers', async (req, res) => {
+app.post('/api/gdb/sessions/:id/layers', requireRole('admin', 'officer'), async (req, res) => {
   const session = gdbSessions.get(req.params.id);
   const layerName = req.body?.layerName;
   if (!session) return res.status(404).json({ error: 'This temporary upload has expired. Upload the .gdb again.' });
@@ -136,7 +242,7 @@ app.post('/api/gdb/sessions/:id/layers', async (req, res) => {
   }
 });
 
-app.delete('/api/gdb/sessions/:id', (req, res) => {
+app.delete('/api/gdb/sessions/:id', requireRole('admin', 'officer'), (req, res) => {
   const session = gdbSessions.get(req.params.id);
   if (session) {
     clearTimeout(session.expiryTimer);
@@ -165,7 +271,75 @@ app.get('/api/layers/:id', (req, res) => {
   res.json(layer);
 });
 
-app.post('/api/layers', (req, res) => {
+app.post('/api/layouts/replace', requireRole('admin', 'officer'), (req, res) => {
+  const { id, name, geojson } = req.body || {};
+  const layoutKey = normalizeLayoutKey(req.body?.layoutKey || geojson?.metadata?.layout_key);
+  if (!layoutKey || layoutKey.length > 128) {
+    return res.status(400).json({ error: 'Enter a proposal code no longer than 128 characters.' });
+  }
+  if (id != null &&
+      (typeof id !== 'string' || !/^[a-z0-9._-]{1,128}$/i.test(id) ||
+        ['__proto__', 'constructor', 'prototype'].includes(id.toLowerCase()))) {
+    return res.status(400).json({ error: 'The layout record ID is invalid.' });
+  }
+  if (geojson?.type !== 'FeatureCollection' || !Array.isArray(geojson.features)) {
+    return res.status(400).json({ error: 'A valid GeoJSON FeatureCollection is required.' });
+  }
+  const store = loadStore();
+  store.layers = store.layers || {};
+  const matching = Object.values(store.layers)
+    .filter((layer) => isKmlLayerRecord(layer) && layoutKeyForLayer(layer) === layoutKey)
+    .sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')));
+  const now = new Date().toISOString();
+  let layerId = matching[0]?.id || id || randomUUID();
+  if (!matching.length && store.layers[layerId]) {
+    return res.status(409).json({ error: 'The new layer ID is already in use; retry the import.' });
+  }
+
+  const previousByGeometry = new Map();
+  matching.forEach((layer) => (layer.geojson.features || []).forEach((feature) => {
+    const identity = kmlGeometryIdentity(feature.geometry);
+    if (identity && !previousByGeometry.has(identity)) {
+      previousByGeometry.set(identity, feature.properties || {});
+    }
+  }));
+  const features = geojson.features.map((feature) => {
+    const previous = previousByGeometry.get(kmlGeometryIdentity(feature.geometry));
+    return previous
+      ? {
+        ...feature,
+        properties: mergeKmlFeatureProperties(previous, feature.properties || {}, PLAN_PDF_URL),
+      }
+      : feature;
+  });
+  const previousTarget = matching.find((layer) => layer.id === layerId);
+  const sourceFile = features[0]?.properties?.source_file || '';
+  matching.forEach((layer) => {
+    if (layer.id !== layerId) delete store.layers[layer.id];
+  });
+  store.layers[layerId] = {
+    id: layerId,
+    name: name || layerId,
+    source_file: sourceFile,
+    created_at: previousTarget?.created_at || now,
+    updated_at: now,
+    geojson: {
+      ...geojson,
+      metadata: { ...(geojson.metadata || {}), layout_key: layoutKey },
+      features,
+    },
+  };
+  saveStore(store);
+  appendAudit(layerId, null, 'replace-layout', '', layoutKey, req.user.username);
+  res.json({
+    id: layerId,
+    name: store.layers[layerId].name,
+    updated_at: now,
+    removed_ids: matching.filter((layer) => layer.id !== layerId).map((layer) => layer.id),
+  });
+});
+
+app.post('/api/layers', requireRole('admin', 'officer'), (req, res) => {
   const { id, name, geojson, userId } = req.body || {};
   const layerId = id || randomUUID();
   const now = new Date().toISOString();
@@ -181,18 +355,18 @@ app.post('/api/layers', (req, res) => {
     geojson,
   };
   saveStore(store);
-  appendAudit(layerId, null, 'save', '', 'layer', userId);
+  appendAudit(layerId, null, 'save', '', 'layer', req.user.username);
   res.json({ id: layerId, name: store.layers[layerId].name, updated_at: now });
 });
 
-app.put('/api/layers/:id', (req, res) => {
+app.put('/api/layers/:id', requireRole('admin', 'officer'), (req, res) => {
   const { geojson, userId } = req.body || {};
   const layerId = req.params.id;
   const store = loadStore();
   const prev = store.layers[layerId];
   if (!prev) return res.status(404).json({ error: 'Not found' });
   const now = new Date().toISOString();
-  logPropertyDiffs(layerId, prev.geojson, geojson, userId);
+  logPropertyDiffs(layerId, prev.geojson, geojson, req.user.username);
   store.layers[layerId] = {
     ...prev,
     updated_at: now,
@@ -202,7 +376,7 @@ app.put('/api/layers/:id', (req, res) => {
   res.json({ ok: true, updated_at: now });
 });
 
-app.delete('/api/layers/:id', (req, res) => {
+app.delete('/api/layers/:id', requireRole('admin', 'officer'), (req, res) => {
   const store = loadStore();
   delete store.layers[req.params.id];
   saveStore(store);
@@ -241,6 +415,21 @@ function logPropertyDiffs(layerId, oldGeojson, newGeojson, userId) {
       appendAudit(layerId, id, 'status', oldP.status || '', newP.status || '', userId);
     }
   }
+}
+
+function isKmlLayerRecord(layer) {
+  return (layer.geojson?.features || []).some((feature) =>
+    /\.(?:kml|kmz)$/i.test(String(feature.properties?.source_file || ''))
+  );
+}
+
+function layoutKeyForLayer(layer) {
+  const storedKey = normalizeLayoutKey(layer.geojson?.metadata?.layout_key);
+  if (storedKey) return storedKey;
+  const keys = new Set((layer.geojson?.features || [])
+    .map((feature) => normalizeLayoutKey(feature.properties?.proposal_code))
+    .filter(Boolean));
+  return keys.size === 1 ? [...keys][0] : '';
 }
 
 async function runGdbWorker(args, timeout) {

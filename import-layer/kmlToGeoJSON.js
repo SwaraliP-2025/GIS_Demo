@@ -61,6 +61,30 @@ function parseOpacity(value) {
   return Number.isFinite(number) ? Math.max(0, Math.min(1, number)) : null;
 }
 
+export function flattenKmlFolderTree(tree) {
+  const features = [];
+  const flatten = (node, folderPath = []) => {
+    if (node?.type === 'folder') {
+      const folderName = String(node.meta?.name || '').trim();
+      const nestedPath = folderName ? [...folderPath, folderName] : folderPath;
+      (node.children || []).forEach((child) => flatten(child, nestedPath));
+      return;
+    }
+    if (node?.type === 'Feature') {
+      const properties = { ...(node.properties || {}) };
+      if (folderPath.length) {
+        properties.kml_folder_name = folderPath[folderPath.length - 1];
+        properties.kml_folder_path = folderPath.join(' / ');
+      }
+      features.push({ ...node, properties });
+      return;
+    }
+    (node?.children || []).forEach((child) => flatten(child, folderPath));
+  };
+  flatten(tree);
+  return features;
+}
+
 /**
  * @param {Record<string, unknown>} props
  */
@@ -157,7 +181,13 @@ export function kmlToGeoJSON(kmlText) {
   if (doc.querySelector('parsererror')) {
     throw new Error('Invalid KML/XML.');
   }
-  const gj = toGeoJSON.kml(doc);
+  const parsed = typeof toGeoJSON.kmlWithFolders === 'function'
+    ? toGeoJSON.kmlWithFolders(doc)
+    : toGeoJSON.kml(doc);
+  const features = parsed?.type === 'FeatureCollection'
+    ? parsed.features || []
+    : flattenKmlFolderTree(parsed);
+  const gj = { type: 'FeatureCollection', features };
   if (!gj || gj.type !== 'FeatureCollection') {
     return { type: 'FeatureCollection', features: gj?.type === 'Feature' ? [gj] : [] };
   }

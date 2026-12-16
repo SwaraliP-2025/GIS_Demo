@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
+    "user:add": "node manage-user.js",
     "test": "node ../tests/run-tests.js"
   },
   "dependencies": {

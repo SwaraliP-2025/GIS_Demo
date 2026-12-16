@@ -32,6 +32,19 @@ export function hasKmlPolygonGeometry(geometry) {
 }
 
 /**
+ * Whether an imported KML layout contains at least one sanctioned plot.
+ * @param {object|null|undefined} featureCollection
+ */
+export function hasSanctionedKmlLayout(featureCollection) {
+  return (featureCollection?.features || []).some((feature) => {
+    const properties = feature.properties || {};
+    return hasKmlPolygonGeometry(feature.geometry) &&
+      !isKmlLayoutBoundary(properties) &&
+      String(properties.status || '').trim().toLowerCase() === 'sanctioned';
+  });
+}
+
+/**
  * Apply the status selected for a KML import to one plot feature.
  * @param {object} feature
  * @param {string} status
@@ -89,23 +102,75 @@ export function kmlPropertyValue(properties = {}, key) {
  */
 export function kmlGeometryIdentity(geometry) {
   if (!geometry?.type) return '';
-  if (geometry.type === 'GeometryCollection') {
-    const identities = (geometry.geometries || []).map(kmlGeometryIdentity).filter(Boolean).sort();
-    return identities.length ? `GeometryCollection:${identities.join('|')}` : '';
-  }
-  if (!geometry.coordinates) return '';
-  const positions = new Set();
-  const visit = (coordinates) => {
-    if (!Array.isArray(coordinates)) return;
-    if (typeof coordinates[0] === 'number' && typeof coordinates[1] === 'number') {
-      positions.add(`${Number(coordinates[0]).toFixed(7)},${Number(coordinates[1]).toFixed(7)}`);
-      return;
-    }
-    coordinates.forEach(visit);
+  const positionKey = (position) => {
+    if (!Array.isArray(position) || position.length < 2) return '';
+    const values = position.map((coordinate) => Number(coordinate));
+    return values.every(Number.isFinite) ? JSON.stringify(values) : '';
   };
-  visit(geometry.coordinates);
-  if (!positions.size) return '';
-  return `${geometry.type}:${[...positions].sort().join(';')}`;
+  const canonicalSequence = (positions, isRing = false) => {
+    if (!Array.isArray(positions) || !positions.length) return '';
+    const keys = positions.map(positionKey);
+    if (keys.some((key) => !key)) return '';
+    if (isRing && keys.length > 1 && keys[0] === keys[keys.length - 1]) keys.pop();
+    if (!keys.length) return '';
+    const variants = [];
+    if (isRing) {
+      for (let index = 0; index < keys.length; index++) {
+        const rotated = keys.slice(index).concat(keys.slice(0, index));
+        variants.push(JSON.stringify(rotated), JSON.stringify(rotated.slice().reverse()));
+      }
+    } else {
+      variants.push(JSON.stringify(keys), JSON.stringify(keys.slice().reverse()));
+    }
+    variants.sort();
+    return variants[0];
+  };
+  const polygonIdentity = (rings) => {
+    if (!Array.isArray(rings) || !rings.length) return '';
+    const identities = rings.map((ring) => canonicalSequence(ring, true));
+    if (identities.some((identity) => !identity)) return '';
+    const holes = identities.slice(1).sort();
+    return JSON.stringify([identities[0], ...holes]);
+  };
+  const coordinates = geometry.coordinates;
+  switch (geometry.type) {
+    case 'Point':
+      return positionKey(coordinates) ? `Point:${positionKey(coordinates)}` : '';
+    case 'MultiPoint': {
+      const points = (coordinates || []).map(positionKey);
+      return points.length && points.every(Boolean) ? `MultiPoint:${JSON.stringify(points.sort())}` : '';
+    }
+    case 'LineString': {
+      const line = canonicalSequence(coordinates);
+      return line ? `LineString:${line}` : '';
+    }
+    case 'MultiLineString': {
+      const lines = (coordinates || []).map((line) => canonicalSequence(line));
+      return lines.length && lines.every(Boolean) ? `MultiLineString:${JSON.stringify(lines.sort())}` : '';
+    }
+    case 'Polygon': {
+      const polygon = polygonIdentity(coordinates);
+      return polygon ? `Polygon:${polygon}` : '';
+    }
+    case 'MultiPolygon': {
+      const polygons = (coordinates || []).map(polygonIdentity);
+      return polygons.length && polygons.every(Boolean)
+        ? `MultiPolygon:${JSON.stringify(polygons.sort())}`
+        : '';
+    }
+    case 'GeometryCollection': {
+      const geometries = (geometry.geometries || []).map(kmlGeometryIdentity).sort();
+      return geometries.length && geometries.every(Boolean)
+        ? `GeometryCollection:${JSON.stringify(geometries)}`
+        : '';
+    }
+    default:
+      return '';
+  }
+}
+
+export function normalizeLayoutKey(value) {
+  return String(value ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
 /**
@@ -142,6 +207,7 @@ export function kmlFeatureMatchesSearch(feature, query, layerName = '') {
 export function mergeKmlFeatureProperties(previous = {}, incoming = {}, defaultPdfUrl = '') {
   const merged = { ...previous, ...incoming };
   const retainedFields = [
+    'status',
     'gat_no',
     'survey_no',
     'proposal_code',
@@ -158,7 +224,10 @@ export function mergeKmlFeatureProperties(previous = {}, incoming = {}, defaultP
   retainedFields.forEach((key) => {
     const newValue = incoming[key];
     const preserveDefaultPdf = key === 'plan_file_url' && newValue === defaultPdfUrl;
-    if ((newValue == null || String(newValue).trim() === '' || preserveDefaultPdf) && previous[key]) {
+    const preserveSavedStatus = key === 'status' && previous[key];
+    const preserveMissingValue =
+      (newValue == null || String(newValue).trim() === '' || preserveDefaultPdf) && previous[key];
+    if (preserveSavedStatus || preserveMissingValue) {
       merged[key] = previous[key];
     }
   });
