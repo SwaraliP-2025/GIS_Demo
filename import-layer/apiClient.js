@@ -80,6 +80,20 @@ export async function saveLayerRemote(payload) {
   return remote;
 }
 
+export async function uploadPlanPdf(file) {
+  const res = await fetch(`${API_BASE}/api/attachments`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/pdf' },
+    body: file,
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `PDF upload failed (HTTP ${res.status}).`);
+  }
+  const payload = await res.json();
+  return `${API_BASE}${payload.url}`;
+}
+
 function saveLayerLocal(payload) {
   const key = 'csmrda_import_layers';
   const raw = localStorage.getItem(key);

@@ -10,6 +10,7 @@ import { promisify } from 'util';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const dataDir = path.join(__dirname, 'data');
+const attachmentsDir = path.join(dataDir, 'attachments');
 const layersFile = path.join(dataDir, 'layers.json');
 const auditFile = path.join(dataDir, 'audit.json');
 const gdbWorker = path.join(__dirname, 'gdb_worker.py');
@@ -19,6 +20,7 @@ const gdbSessions = new Map();
 const GDB_SESSION_TTL_MS = 60 * 60 * 1000;
 
 if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
+if (!fs.existsSync(attachmentsDir)) fs.mkdirSync(attachmentsDir, { recursive: true });
 
 function readJson(file, fallback) {
   try {
@@ -57,6 +59,26 @@ app.get('/api/health', (_req, res) => res.json({ ok: true, store: 'json' }));
 
 app.get('/api/plan-pdf', (_req, res) => {
   res.sendFile(planPdfFile);
+});
+
+app.post(
+  '/api/attachments',
+  express.raw({ type: 'application/pdf', limit: '50mb' }),
+  (req, res) => {
+    if (!Buffer.isBuffer(req.body) || !req.body.subarray(0, 5).equals(Buffer.from('%PDF-'))) {
+      return res.status(400).json({ error: 'Choose a valid PDF document.' });
+    }
+    const id = randomUUID();
+    fs.writeFileSync(path.join(attachmentsDir, `${id}.pdf`), req.body, { flag: 'wx' });
+    res.json({ url: `/api/attachments/${id}` });
+  }
+);
+
+app.get('/api/attachments/:id', (req, res) => {
+  if (!/^[0-9a-f-]{36}$/i.test(req.params.id)) {
+    return res.status(400).json({ error: 'Invalid PDF attachment id.' });
+  }
+  res.sendFile(path.join(attachmentsDir, `${req.params.id}.pdf`));
 });
 
 app.post(

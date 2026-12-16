@@ -17,13 +17,16 @@ const GAT_ALIASES = [
   'gat_number',
   'gut_no',
   'gut_number',
+  'gat',
+  'gut',
+  'cts_no',
+  'cts_number',
+];
+
+const SURVEY_ALIASES = [
   'survey_no',
   'survey_number',
   'survey',
-  'cts_no',
-  'cts_number',
-  'plot_no',
-  'plot_number',
 ];
 
 function normalKey(value) {
@@ -131,6 +134,10 @@ export function normalizeKmlProperties(props = {}) {
   if (!String(normalized.gat_no || '').trim()) {
     const alias = entries.find(([key]) => GAT_ALIASES.includes(normalKey(key)));
     if (alias && String(alias[1] ?? '').trim()) normalized.gat_no = alias[1];
+  }
+  if (!String(normalized.survey_no || '').trim()) {
+    const alias = entries.find(([key]) => SURVEY_ALIASES.includes(normalKey(key)));
+    if (alias && String(alias[1] ?? '').trim()) normalized.survey_no = alias[1];
   }
   normalized.status = inferStatusFromKmlProperties(normalized) || normalized.status || 'pending';
   const kmlStyle = kmlStyleFromProperties(normalized);

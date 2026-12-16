@@ -27,6 +27,7 @@ import {
   getLayer,
   deleteLayer,
   exportGeoJSONDownload,
+  uploadPlanPdf,
   saveLayerRemote,
   getRole,
   setRole,
@@ -234,6 +235,15 @@ export function initImportLayers(opts) {
       .imp-plan-pdf{margin-top:12px}
       .imp-plan-pdf iframe{display:block;width:100%;height:360px;border:1px solid var(--line,#d5d9d4);border-radius:5px;background:#fff}
       .imp-plan-pdf a{display:inline-block;margin-top:6px}
+      .imp-kml-preview{max-width:min(1000px,96vw)}
+      .imp-plot-rows{max-height:48vh;overflow:auto;border:1px solid var(--line,#d5d9d4);border-radius:5px;margin:10px 0}
+      .imp-plot-row{padding:10px;border-bottom:1px solid var(--line,#d5d9d4)}
+      .imp-plot-row:last-child{border-bottom:0}
+      .imp-plot-row summary{font-weight:700;cursor:pointer}
+      .imp-plot-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:5px 8px;padding-top:8px}
+      .imp-plot-fields label{font-size:11px;color:var(--mut,#5d6b73)}
+      .imp-plot-fields input,.imp-plot-fields select{display:block;width:100%;margin-top:3px}
+      .imp-pdf-input{display:block;margin:10px 0}
       @media(max-width:520px){.imp-image-bounds{grid-template-columns:1fr}}
     `;
     document.head.appendChild(style);
@@ -895,10 +905,48 @@ export function initImportLayers(opts) {
     const bb = sum.bbox
       ? `${sum.bbox.minLon.toFixed(5)}, ${sum.bbox.minLat.toFixed(5)} → ${sum.bbox.maxLon.toFixed(5)}, ${sum.bbox.maxLat.toFixed(5)}`
       : '—';
+    const isKml = /\.(?:kml|kmz)$/i.test(filename);
+    const plotFeatures = isKml
+      ? (fc.features || []).map((feature, index) => ({ feature, index }))
+        .filter(({ feature }) =>
+          ['Polygon', 'MultiPolygon'].includes(feature.geometry?.type) &&
+          !isLayoutFeature(feature.properties || {})
+        )
+      : [];
+    const kmlFields = [
+      ['status', 'Status'],
+      ['gat_no', 'Gut / Gat number'],
+      ['survey_no', 'Survey number'],
+      ['proposal_code', 'Proposal code'],
+      ['permit_no', 'Permit number'],
+      ['owner_name', 'Owner'],
+      ['property_id', 'Property ID'],
+      ['plot_area', 'Plot area'],
+      ['built_up_area', 'Built-up area'],
+      ['floors', 'Floors'],
+      ['remarks', 'Remarks'],
+    ];
+    const statusOptions = [
+      ['pending', 'Pending'],
+      ['sanctioned', 'Sanctioned'],
+      ['gunthewari', 'Gunthewari'],
+      ['unauthorised', 'Unauthorised'],
+    ];
+    const kmlValue = (props, key) => {
+      const aliases = {
+        gat_no: ['gat_no', 'gat_number', 'gut_no', 'gut_number', 'gat', 'gut', 'cts_no', 'cts_number'],
+        survey_no: ['survey_no', 'survey_number', 'survey'],
+        proposal_code: ['proposal_code', 'proposal'],
+      };
+      const match = Object.entries(props).find(([name]) =>
+        (aliases[key] || [key]).includes(name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''))
+      );
+      return props[key] ?? match?.[1] ?? '';
+    };
 
     el.innerHTML = `
-      <div class="imp-modal-box">
-        <h3>Confirm import</h3>
+      <div class="imp-modal-box${isKml ? ' imp-kml-preview' : ''}">
+        <h3>${isKml ? 'Review KML plots before importing' : 'Confirm import'}</h3>
         <p><b>${esc(filename)}</b></p>
         <ul class="imp-sum-list">
           <li>Features: ${sum.featureCount}</li>
@@ -906,6 +954,31 @@ export function initImportLayers(opts) {
           <li>Bbox (lon/lat): ${bb}</li>
           <li>Attributes: ${esc(attrs)}${sum.attributeColumns.length > 12 ? '…' : ''}</li>
         </ul>
+        ${isKml ? `
+          <p>Set each plot’s status and details before it is added to the map. The original KML geometry and styling are preserved.</p>
+          <label class="imp-pdf-input">Attach a PDF for these plots
+            <input type="file" id="imp-kml-pdf" accept="application/pdf,.pdf">
+          </label>
+          <div class="imp-plot-rows">
+            ${plotFeatures.length ? plotFeatures.map(({ feature, index }) => {
+              const props = feature.properties || {};
+              const title = props.name || props.Name || `Plot ${index + 1}`;
+              return `<details class="imp-plot-row" ${plotFeatures.length <= 8 ? 'open' : ''}>
+                <summary>${esc(title)}</summary>
+                <div class="imp-plot-fields">
+                  ${kmlFields.map(([key, label]) => {
+                    const value = kmlValue(props, key);
+                    if (key === 'status') {
+                      return `<label>${label}<select data-kml-index="${index}" data-kml-key="${key}">
+                        ${statusOptions.map(([v, text]) => `<option value="${v}" ${String(value || 'pending').toLowerCase() === v ? 'selected' : ''}>${text}</option>`).join('')}
+                      </select></label>`;
+                    }
+                    return `<label>${label}<input type="text" data-kml-index="${index}" data-kml-key="${key}" value="${esc(value)}"></label>`;
+                  }).join('')}
+                </div>
+              </details>`;
+            }).join('') : '<p class="note">No polygon plots found to edit.</p>'}
+          </div>` : ''}
         ${outCheck.outside ? `<p class="imp-warn">⚠ ${esc(outCheck.message)}</p>` : ''}
         ${!sum.wgs84Likely ? `<p class="imp-warn">⚠ Coordinates may not be WGS84 — check before confirming.</p>` : ''}
         <div class="imp-actions">
@@ -918,9 +991,43 @@ export function initImportLayers(opts) {
       el.hidden = true;
     };
     document.getElementById('imp-prev-ok').onclick = async () => {
-      el.hidden = true;
-      const enriched = enrichImportedFeatures(fc, filename, userId);
-      await addLayer(filename.replace(/\.[^.]+$/, ''), enriched, filename);
+      const addButton = document.getElementById('imp-prev-ok');
+      addButton.disabled = true;
+      try {
+        const enriched = enrichImportedFeatures(fc, filename, userId);
+        if (isKml) {
+          const edits = new Map();
+          el.querySelectorAll('[data-kml-index][data-kml-key]').forEach((input) => {
+            const index = Number(input.dataset.kmlIndex);
+            const values = edits.get(index) || {};
+            values[input.dataset.kmlKey] = input.value;
+            edits.set(index, values);
+          });
+          edits.forEach((values, index) => {
+            const feature = enriched.features[index];
+            feature.properties = {
+              ...feature.properties,
+              ...values,
+              status_color_override: values.status !== (fc.features[index].properties?.status || 'pending'),
+            };
+          });
+          const pdf = document.getElementById('imp-kml-pdf')?.files?.[0];
+          if (pdf) {
+            if (pdf.type !== 'application/pdf' && !/\.pdf$/i.test(pdf.name)) {
+              throw new Error('Choose a PDF document.');
+            }
+            const pdfUrl = await uploadPlanPdf(pdf);
+            enriched.features.forEach((feature) => {
+              if (!isLayoutFeature(feature.properties || {})) feature.properties.plan_file_url = pdfUrl;
+            });
+          }
+        }
+        await addLayer(filename.replace(/\.[^.]+$/, ''), enriched, filename);
+        el.hidden = true;
+      } catch (error) {
+        addButton.disabled = false;
+        showError(error.message || String(error));
+      }
     };
   }
 
@@ -945,7 +1052,7 @@ export function initImportLayers(opts) {
       };
     }
     const kmlStyle = feature.properties?.kml_style;
-    if (kmlStyle) {
+    if (kmlStyle && !feature.properties?.status_color_override) {
       const base = {
         color: kmlStyle.color,
         fillColor: kmlStyle.fillColor,
@@ -977,7 +1084,8 @@ export function initImportLayers(opts) {
     const col = styleForStatus(st).color;
     return `<div class="imp-popup">
       <span class="imp-badge" style="background:${col}">${esc(st)}</span>
-      <div>Gat / survey no.: ${esc(props.gat_no || '—')} · Permit: ${esc(props.permit_no || '—')}</div>
+      <div>Gut / Gat no.: ${esc(props.gat_no || '—')} · Survey no.: ${esc(props.survey_no || '—')}</div>
+      <div>Proposal: ${esc(props.proposal_code || '—')} · Permit: ${esc(props.permit_no || '—')}</div>
       <div>Owner: ${esc(props.owner_name || '—')}</div>
       <div>Plot / built-up: ${esc(props.plot_area || '—')} / ${esc(props.built_up_area || '—')}</div>
       <button type="button" class="g imp-view-det" data-imp-det="1">View details</button>
@@ -1030,9 +1138,10 @@ export function initImportLayers(opts) {
     }
     const role = getRole();
     const fields = ATTRIBUTE_FIELDS.filter((k) => k !== 'updated_at' && k !== 'updated_by');
+    const isKml = /\.(?:kml|kmz)$/i.test(String(p.source_file || ''));
     let html = `<b>Feature ${esc(feature.id)}</b>`;
     for (const k of fields) {
-      const ro = k === 'status' && role !== 'officer' ? 'disabled' : '';
+      const ro = k === 'status' && role !== 'officer' && !isKml ? 'disabled' : '';
       const val = p[k] ?? '';
       if (k === 'status') {
         html += `<div class="fld"><label>${k} <select data-imp-k="${k}" ${ro}>
@@ -1072,7 +1181,8 @@ export function initImportLayers(opts) {
     inputs.forEach((inp) => {
       const k = inp.dataset.impK;
       let v = inp.value;
-      if (k === 'status') {
+      const isKml = /\.(?:kml|kmz)$/i.test(String(prev.source_file || ''));
+      if (k === 'status' && !isKml) {
         if (v === 'sanctioned' && role !== 'officer') {
           alert('Only officers can set status to sanctioned.');
           inp.value = prev.status || 'pending';
@@ -1080,6 +1190,7 @@ export function initImportLayers(opts) {
         }
       }
       feat.properties[k] = v;
+      if (k === 'status' && isKml) feat.properties.status_color_override = true;
     });
     feat.properties.updated_by = userId;
     feat.properties.updated_at = new Date().toISOString();
@@ -1092,12 +1203,16 @@ export function initImportLayers(opts) {
     if (!rec) return;
     const role = getRole();
     const st = document.querySelector('#imp-attr [data-imp-k="status"]')?.value || 'pending';
-    if (st === 'sanctioned' && role !== 'officer') {
+    const isKml = rec.fc.features.some((feature) =>
+      /\.(?:kml|kmz)$/i.test(String(feature.properties?.source_file || ''))
+    );
+    if (st === 'sanctioned' && role !== 'officer' && !isKml) {
       alert('Only officers can set sanctioned.');
       return;
     }
     rec.fc.features.forEach((f) => {
       f.properties.status = st;
+      if (isKml) f.properties.status_color_override = true;
       f.properties.updated_by = userId;
       f.properties.updated_at = new Date().toISOString();
     });

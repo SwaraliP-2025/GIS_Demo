@@ -132,6 +132,8 @@ export function enrichImportedFeatures(fc, filename, userId) {
       permit_no: '',
       permit_date: '',
       gat_no: '',
+      survey_no: '',
+      proposal_code: '',
       property_id: '',
       owner_name: '',
       floors: '',

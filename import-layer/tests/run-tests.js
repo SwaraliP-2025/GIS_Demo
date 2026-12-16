@@ -1,7 +1,12 @@
 import assert from 'assert';
 import { similarityFromControlPoints, transformFeatureCollectionSimilarity } from '../georeference.js';
 import { parsePrj, looksLikeWgs84, samplePositionsFromFC } from '../reproject.js';
-import { summarizeFeatureCollection, parseGeoJSONText, checkOutsideBoundary } from '../validate.js';
+import {
+  summarizeFeatureCollection,
+  parseGeoJSONText,
+  checkOutsideBoundary,
+  enrichImportedFeatures,
+} from '../validate.js';
 import {
   inferStatusFromKmlProperties,
   kmlStyleFromProperties,
@@ -102,6 +107,38 @@ test('KML category overrides pending and maps survey aliases', () => {
   });
   assert.equal(props.status, 'sanctioned');
   assert.equal(props.gat_no, '58/2');
+});
+
+test('KML gut and survey number aliases remain distinct', () => {
+  const props = normalizeKmlProperties({
+    'Gut Number': '58/2',
+    'Survey Number': '91',
+    'Proposal Code': 'PR-204',
+  });
+  assert.equal(props.gat_no, '58/2');
+  assert.equal(props.survey_no, '91');
+});
+
+test('import enrichment retains entered KML details and status', () => {
+  const enriched = enrichImportedFeatures({
+    type: 'FeatureCollection',
+    features: [{
+      type: 'Feature',
+      properties: {
+        status: 'sanctioned',
+        gat_no: '58/2',
+        survey_no: '91',
+        proposal_code: 'PR-204',
+        plan_file_url: '/api/attachments/example',
+      },
+      geometry: null,
+    }],
+  }, 'plots.kml', 'tester');
+  assert.equal(enriched.features[0].properties.status, 'sanctioned');
+  assert.equal(enriched.features[0].properties.gat_no, '58/2');
+  assert.equal(enriched.features[0].properties.survey_no, '91');
+  assert.equal(enriched.features[0].properties.proposal_code, 'PR-204');
+  assert.equal(enriched.features[0].properties.plan_file_url, '/api/attachments/example');
 });
 
 test('KML fill colour assigns status', () => {
