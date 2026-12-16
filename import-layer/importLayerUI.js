@@ -92,6 +92,9 @@ export function initImportLayers(opts) {
       <div class="imp-panel" id="imp-panel" hidden>
         <header class="imp-panel-hd"><b>Import layers</b><button type="button" class="g imp-close" id="imp-close">✕</button></header>
         <div class="imp-drop" id="imp-drop">Drop a file or <label class="imp-browse">browse<input type="file" id="imp-file" accept=".geojson,.json,.kml,.kmz,.zip,.dxf,.shp" hidden></label><br><label class="imp-browse">select a .gdb folder<input type="file" id="imp-gdb-folder" webkitdirectory directory multiple hidden></label></div>
+        <label class="imp-pdf-input">Attach a PDF for KML plots (required for new plots)
+          <input type="file" id="imp-kml-pdf" accept="application/pdf,.pdf">
+        </label>
         <section class="imp-kml-review" id="imp-kml-review" aria-live="polite">
           <h4>KML plot status, details &amp; PDF</h4>
           <p class="note">Choose a KML/KMZ file above. Its plot fields will appear here; save them before the plots are added to the map.</p>
@@ -955,6 +958,8 @@ export function initImportLayers(opts) {
     const hasSavedPdf = plotFeatures.length > 0 && plotFeatures.every(({ saved }) =>
       !!saved.plan_file_url && saved.plan_file_url !== PLAN_PDF_URL
     );
+    const pdfInput = document.getElementById('imp-kml-pdf');
+    if (pdfInput) pdfInput.required = isKml && plotFeatures.length > 0 && !hasSavedPdf;
     const kmlFields = [
       ['status', 'Status'],
       ['gat_no', 'Gut / Gat number'],
@@ -998,9 +1003,7 @@ export function initImportLayers(opts) {
         </ul>
         ${isKml ? `
           <p>Set each plot’s status and details before it is added to the map. The original KML geometry and styling are preserved.</p>
-          <label class="imp-pdf-input">Attach a PDF for these plots
-            <input type="file" id="imp-kml-pdf" accept="application/pdf,.pdf" ${plotFeatures.length && !hasSavedPdf ? 'required' : ''}>
-          </label>
+          <p>Use the PDF attachment field above. ${plotFeatures.length && !hasSavedPdf ? 'A PDF is required before saving these plots.' : ''}</p>
           ${hasSavedPdf ? '<p class="note">The existing PDF remains attached if you do not choose a replacement.</p>' : ''}
           <p class="imp-kml-error" role="alert" hidden></p>
           <div class="imp-plot-rows">
@@ -1082,6 +1085,11 @@ export function initImportLayers(opts) {
         else await addLayer(filename.replace(/\.[^.]+$/, ''), enriched, filename);
         if (isKml) {
           el.innerHTML = `<h4>KML plots saved</h4><p class="note">${plotFeatures.length} plot(s) and their details are now on the map.</p>`;
+          const pdfInput = document.getElementById('imp-kml-pdf');
+          if (pdfInput) {
+            pdfInput.value = '';
+            pdfInput.required = false;
+          }
         } else {
           el.hidden = true;
         }
