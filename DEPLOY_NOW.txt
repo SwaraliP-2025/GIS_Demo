@@ -1,0 +1,143 @@
+═══════════════════════════════════════════════════════════════════════════════
+  CSMRDA GIS PORTAL - DEPLOYMENT ACTION LIST (DO THIS NOW FOR TOMORROW)
+═══════════════════════════════════════════════════════════════════════════════
+
+⏱️  TOTAL TIME: ~15 minutes
+
+═══════════════════════════════════════════════════════════════════════════════
+PART 1: BACKEND TO RAILWAY (5 min)
+═══════════════════════════════════════════════════════════════════════════════
+
+☐ 1. Go to github.com
+     - Click New Repository
+     - Name: csmrda-gis-backend
+     - Public ✓
+     - Create
+     - Copy HTTPS URL
+
+☐ 2. Run in PowerShell:
+     mkdir backend-railway
+     cd backend-railway
+     Copy-Item -Recurse "e:\Drive E Data\MIPL Docs\CSMRDA\GIS\import-layer\server\*" .
+     
+     git init
+     git config user.name "Your Name"
+     git config user.email "your@email.com"
+     git add .
+     git commit -m "Backend"
+     git branch -M main
+     git remote add origin https://github.com/YOUR_USERNAME/csmrda-gis-backend.git
+     git push -u origin main
+
+☐ 3. Go to railway.app
+     - Sign up (free)
+     - New Project
+     - Deploy from GitHub
+     - Select your backend repo
+     - WAIT FOR GREEN "Active" STATUS
+     - Copy the generated URL
+     
+     ⭐ SAVE THIS URL! ⭐
+     Example: https://csmrda-gis-backend-prod.up.railway.app
+
+═══════════════════════════════════════════════════════════════════════════════
+PART 2: UPDATE FRONTEND API URL (1 min)
+═══════════════════════════════════════════════════════════════════════════════
+
+☐ 4. Edit: import-layer/apiClient.js (line 1)
+
+     FIND:
+     const API_BASE = (typeof window !== 'undefined' && window.CSMRDA_IMPORT_API) || 'http://127.0.0.1:3927';
+
+     REPLACE WITH:
+     const API_BASE = (typeof window !== 'undefined' && window.CSMRDA_IMPORT_API) || 'https://YOUR-RAILWAY-URL.up.railway.app';
+
+     (Use the URL from Step 3 above)
+
+☐ 5. Save file and commit:
+     git add import-layer/apiClient.js
+     git commit -m "Update API endpoint for production"
+     git push
+
+═══════════════════════════════════════════════════════════════════════════════
+PART 3: FRONTEND TO GITHUB PAGES (5 min)
+═══════════════════════════════════════════════════════════════════════════════
+
+☐ 6. Go to github.com
+     - Click New Repository
+     - Name: csmrda-gis-portal
+     - Public ✓
+     - Create
+     - Copy HTTPS URL
+
+☐ 7. Run in PowerShell:
+     mkdir frontend-github
+     cd frontend-github
+     Copy-Item "e:\Drive E Data\MIPL Docs\CSMRDA\GIS\CSMRDA Village GIS Portal (Demo).html" "index.html"
+     Copy-Item -Recurse "e:\Drive E Data\MIPL Docs\CSMRDA\GIS\import-layer" .
+     
+     (Also copy any .geojson and .png files)
+     
+     git init
+     git config user.name "Your Name"
+     git config user.email "your@email.com"
+     git add .
+     git commit -m "Frontend"
+     git branch -M main
+     git remote add origin https://github.com/YOUR_USERNAME/csmrda-gis-portal.git
+     git push -u origin main
+
+☐ 8. Enable GitHub Pages:
+     - Go to your csmrda-gis-portal repo on GitHub
+     - Settings → Pages
+     - Source: main branch
+     - Save
+     - WAIT 2 minutes
+     - Your URL will be: https://YOUR_USERNAME.github.io/csmrda-gis-portal/
+
+═══════════════════════════════════════════════════════════════════════════════
+PART 4: TEST (2 min)
+═══════════════════════════════════════════════════════════════════════════════
+
+☐ 9. Open: https://YOUR_USERNAME.github.io/csmrda-gis-portal/
+
+☐ 10. Test:
+      - Page loads? ✓
+      - Select Sawangi village? ✓
+      - Import KML file? ✓
+      - Check "Sanctioned layouts"? ✓
+      - See layouts on map? ✓
+      - No errors in console (F12)? ✓
+
+═══════════════════════════════════════════════════════════════════════════════
+✅ DONE! YOU NOW HAVE:
+═══════════════════════════════════════════════════════════════════════════════
+
+Frontend URL (SHARE THIS):
+https://YOUR_USERNAME.github.io/csmrda-gis-portal/
+
+Backend URL (auto-connected, don't share):
+https://your-railway-url.up.railway.app
+
+═══════════════════════════════════════════════════════════════════════════════
+📋 WHAT GETS PUSHED WHERE:
+═══════════════════════════════════════════════════════════════════════════════
+
+Railway Backend:
+  ✓ import-layer/server/server.js
+  ✓ import-layer/server/auth.js
+  ✓ import-layer/server/gdb_worker.py
+  ✓ import-layer/server/package.json
+  ✓ import-layer/server/requirements.txt
+  ✓ import-layer/server/.railway.json (new)
+  ✓ import-layer/server/nixpacks.toml (new)
+  ✓ import-layer/server/app.json (new)
+  ✓ import-layer/server/data/ (persistent storage)
+
+GitHub Pages Frontend:
+  ✓ CSMRDA Village GIS Portal (Demo).html (as index.html)
+  ✓ import-layer/ (entire directory)
+  ✓ All .geojson files
+  ✓ All .png files
+
+═══════════════════════════════════════════════════════════════════════════════
