@@ -92,6 +92,10 @@ export function initImportLayers(opts) {
       <div class="imp-panel" id="imp-panel" hidden>
         <header class="imp-panel-hd"><b>Import layers</b><button type="button" class="g imp-close" id="imp-close">✕</button></header>
         <div class="imp-drop" id="imp-drop">Drop a file or <label class="imp-browse">browse<input type="file" id="imp-file" accept=".geojson,.json,.kml,.kmz,.zip,.dxf,.shp" hidden></label><br><label class="imp-browse">select a .gdb folder<input type="file" id="imp-gdb-folder" webkitdirectory directory multiple hidden></label></div>
+        <section class="imp-kml-review" id="imp-kml-review" aria-live="polite">
+          <h4>KML plot status, details &amp; PDF</h4>
+          <p class="note">Choose a KML/KMZ file above. Its plot fields will appear here; save them before the plots are added to the map.</p>
+        </section>
         <p class="note imp-note">GeoJSON, KML, KMZ, shapefile (.zip), DXF or File Geodatabase (.gdb / ZIP). File Geodatabase import requires the local GDAL import API.</p>
         <p class="note imp-progress" id="imp-progress" role="status" hidden></p>
         <details class="imp-image-tools">
@@ -251,6 +255,16 @@ export function initImportLayers(opts) {
       .imp-plot-fields label{font-size:11px;color:var(--mut,#5d6b73)}
       .imp-plot-fields input,.imp-plot-fields select{display:block;width:100%;margin-top:3px}
       .imp-pdf-input{display:block;margin:10px 0}
+      .imp-kml-review{margin:10px 12px;padding:10px;border:1px solid var(--line,#d5d9d4);border-radius:6px;background:var(--pan,#fff)}
+      .imp-kml-review[hidden]{display:none!important}
+      .imp-kml-review h4{margin:0 0 6px;font-size:13px}
+      .imp-kml-review>p{font-size:11px;line-height:1.4;margin:6px 0}
+      .imp-kml-card .imp-plot-rows{max-height:34vh}
+      .imp-kml-card .imp-sum-list{font-size:11px;padding-left:18px}
+      .imp-kml-card .imp-actions{display:flex;gap:6px;margin-top:8px}
+      .imp-kml-card button:disabled{opacity:.6;cursor:wait}
+      .imp-kml-error{color:#c0392b}
+      .imp-kml-error[hidden]{display:none}
       .imp-detail-box{max-width:min(760px,96vw)}
       .imp-detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:12px 0}
       .imp-detail-item{padding:8px;border:1px solid var(--line,#d5d9d4);border-radius:5px;overflow-wrap:anywhere}
@@ -909,7 +923,8 @@ export function initImportLayers(opts) {
     const boundary = await getBoundary();
     const sum = summarizeFeatureCollection(fc);
     const outCheck = checkOutsideBoundary(fc, boundary);
-    const el = document.getElementById('imp-preview');
+    const isKml = /\.(?:kml|kmz)$/i.test(filename);
+    const el = document.getElementById(isKml ? 'imp-kml-review' : 'imp-preview');
     el.hidden = false;
     const types = Object.entries(sum.geometryTypes)
       .map(([k, v]) => `${k}: ${v}`)
@@ -918,7 +933,6 @@ export function initImportLayers(opts) {
     const bb = sum.bbox
       ? `${sum.bbox.minLon.toFixed(5)}, ${sum.bbox.minLat.toFixed(5)} → ${sum.bbox.maxLon.toFixed(5)}, ${sum.bbox.maxLat.toFixed(5)}`
       : '—';
-    const isKml = /\.(?:kml|kmz)$/i.test(filename);
     const savedByGeometry = new Map();
     if (isKml) {
       [...layers.values()].filter(isImportedKmlRecord).forEach((rec) => {
@@ -973,7 +987,7 @@ export function initImportLayers(opts) {
     };
 
     el.innerHTML = `
-      <div class="imp-modal-box${isKml ? ' imp-kml-preview' : ''}">
+      ${isKml ? '<div class="imp-kml-card">' : '<div class="imp-modal-box">'}
         <h3>${isKml ? 'Review KML plots before importing' : 'Confirm import'}</h3>
         <p><b>${esc(filename)}</b></p>
         <ul class="imp-sum-list">
@@ -988,6 +1002,7 @@ export function initImportLayers(opts) {
             <input type="file" id="imp-kml-pdf" accept="application/pdf,.pdf" ${plotFeatures.length && !hasSavedPdf ? 'required' : ''}>
           </label>
           ${hasSavedPdf ? '<p class="note">The existing PDF remains attached if you do not choose a replacement.</p>' : ''}
+          <p class="imp-kml-error" role="alert" hidden></p>
           <div class="imp-plot-rows">
             ${plotFeatures.length ? plotFeatures.map(({ feature, index, saved }) => {
               const props = feature.properties || {};
@@ -1022,7 +1037,11 @@ export function initImportLayers(opts) {
       </div>`;
 
     document.getElementById('imp-prev-cancel').onclick = () => {
-      el.hidden = true;
+      if (isKml) {
+        el.innerHTML = '<h4>KML plot status, details &amp; PDF</h4><p class="note">Choose a KML/KMZ file above. Its plot fields will appear here; save them before the plots are added to the map.</p>';
+      } else {
+        el.hidden = true;
+      }
     };
     document.getElementById('imp-prev-ok').onclick = async () => {
       const addButton = document.getElementById('imp-prev-ok');
@@ -1061,10 +1080,21 @@ export function initImportLayers(opts) {
         }
         if (isKml) await addKmlLayer(filename.replace(/\.[^.]+$/, ''), enriched, filename);
         else await addLayer(filename.replace(/\.[^.]+$/, ''), enriched, filename);
-        el.hidden = true;
+        if (isKml) {
+          el.innerHTML = `<h4>KML plots saved</h4><p class="note">${plotFeatures.length} plot(s) and their details are now on the map.</p>`;
+        } else {
+          el.hidden = true;
+        }
       } catch (error) {
         addButton.disabled = false;
-        showError(error.message || String(error));
+        const message = error.message || String(error);
+        const inlineError = isKml && el.querySelector('.imp-kml-error');
+        if (inlineError) {
+          inlineError.textContent = message;
+          inlineError.hidden = false;
+        } else {
+          showError(message);
+        }
       }
     };
   }
