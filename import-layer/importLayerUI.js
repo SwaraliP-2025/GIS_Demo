@@ -246,6 +246,7 @@ export function initImportLayers(opts) {
         </details>
         <div class="imp-filters fld"><label>Filter status <select id="imp-f-status"><option value="">All</option><option value="pending">Pending</option><option value="sanctioned">Sanctioned</option><option value="gunthewari">Gunthewari</option><option value="unauthorised">Unauthorised</option></select></label>
         <label style="margin-top:6px">Filter gat no. <input type="text" id="imp-f-gat" placeholder="e.g. 58/2"></label></div>
+        <div id="imp-layout-layer-toggle"></div>
         <div id="imp-layer-list" class="imp-layer-list"></div>
         <div id="imp-legend" class="imp-legend"></div>
         <h4 class="imp-h4">Attributes (selected layer)</h4>
@@ -359,6 +360,11 @@ export function initImportLayers(opts) {
     };
     document.getElementById('imp-f-gat').oninput = (e) => {
       filters.gat_no = e.target.value.trim();
+      redrawAll();
+    };
+
+    document.getElementById('imp-sanctioned-layouts').onchange = (e) => {
+      sanctionedLayoutsOnly = e.target.checked;
       redrawAll();
     };
 
