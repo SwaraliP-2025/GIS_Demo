@@ -10,6 +10,17 @@ File Geodatabase reading and CRS transformation use Pyogrio/GeoPandas with GDAL/
 
 The browser-only map can continue to import GeoJSON, KML, KMZ, and Shapefile ZIPs without a local API. File Geodatabase imports use Pyogrio's GDAL/OGR runtime and require the local API:
 
+### KML PDF attachments
+
+KML/KMZ imports work without the API. When the API is unavailable, KML plot details are saved in browser storage and PDFs are stored in IndexedDB for the same browser profile. These local imports remain available after reload on that browser, but are not shared across browsers or computers. If the API is available, both layers and PDFs are saved by the API instead.
+
+```powershell
+cd import-layer\server
+npm start
+```
+
+Starting the API enables shared server-side storage for PDFs and layers. File Geodatabase imports still require the API. The portal and API must run on the same computer when using the default `http://127.0.0.1:3927` address.
+
 1. Install the Python packages in the same Python environment that will run the API:
 
    ```powershell

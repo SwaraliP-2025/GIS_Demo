@@ -35,6 +35,7 @@ import {
   deleteLayer,
   exportGeoJSONDownload,
   uploadPlanPdf,
+  resolvePlanPdfUrl,
   saveLayerRemote,
   getRole,
   setRole,
@@ -1252,7 +1253,7 @@ export function initImportLayers(opts) {
     });
   }
 
-  function showFeatureDetails(feature) {
+  async function showFeatureDetails(feature) {
     const p = feature.properties || {};
     const fields = [
       ['Status', p.status || 'pending'],
@@ -1280,12 +1281,29 @@ export function initImportLayers(opts) {
         <section class="imp-detail-pdf">
           <h4>Attached PDF</h4>
           ${pdfUrl
-            ? `<iframe src="${esc(pdfUrl)}" title="Attached plot document"></iframe><a href="${esc(pdfUrl)}" target="_blank" rel="noopener">Open PDF in a new tab</a>`
+            ? '<iframe data-imp-pdf-frame title="Attached plot document"></iframe><a data-imp-pdf-link target="_blank" rel="noopener">Open PDF in a new tab</a>'
             : '<p class="note">No PDF was attached to this plot during import.</p>'}
         </section>
         <div class="imp-actions"><button type="button" class="b" data-imp-details-close>Close</button></div>
       </div>`;
     modal.hidden = false;
+    if (pdfUrl) {
+      const frame = modal.querySelector('[data-imp-pdf-frame]');
+      const link = modal.querySelector('[data-imp-pdf-link]');
+      try {
+        const resolvedUrl = await resolvePlanPdfUrl(pdfUrl);
+        if (frame?.isConnected) frame.src = resolvedUrl;
+        if (link?.isConnected) link.href = resolvedUrl;
+      } catch (error) {
+        const detail = modal.querySelector('.imp-detail-pdf');
+        if (detail) {
+          const message = document.createElement('p');
+          message.className = 'note';
+          message.textContent = error.message || String(error);
+          detail.appendChild(message);
+        }
+      }
+    }
     const close = () => {
       modal.hidden = true;
       modal.innerHTML = '';
@@ -1338,9 +1356,22 @@ export function initImportLayers(opts) {
     host.insertAdjacentHTML('beforeend', `
       <section class="imp-plan-pdf">
         <h4>Plan document</h4>
-        <iframe src="${esc(planUrl)}" title="Plan PDF"></iframe>
-        <a href="${esc(planUrl)}" target="_blank" rel="noopener">Open PDF in a new tab</a>
+        <iframe data-imp-plan-pdf title="Plan PDF"></iframe>
+        <a data-imp-plan-pdf-link target="_blank" rel="noopener">Open PDF in a new tab</a>
       </section>`);
+    const planFrame = host.querySelector('[data-imp-plan-pdf]');
+    const planLink = host.querySelector('[data-imp-plan-pdf-link]');
+    resolvePlanPdfUrl(planUrl).then((resolvedUrl) => {
+      if (planFrame?.isConnected) planFrame.src = resolvedUrl;
+      if (planLink?.isConnected) planLink.href = resolvedUrl;
+    }).catch((error) => {
+      const section = host.querySelector('.imp-plan-pdf');
+      if (!section) return;
+      const message = document.createElement('p');
+      message.className = 'note';
+      message.textContent = error.message || String(error);
+      section.appendChild(message);
+    });
 
     document.getElementById('imp-save-feat').onclick = () => saveFeatureProps(layerId, feature.id);
     const bulk = document.getElementById('imp-bulk-status');

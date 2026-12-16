@@ -1,4 +1,68 @@
 const API_BASE = (typeof window !== 'undefined' && window.CSMRDA_IMPORT_API) || 'http://127.0.0.1:3927';
+const ATTACHMENT_DB_NAME = 'csmrda-import-attachments';
+const ATTACHMENT_STORE_NAME = 'pdfs';
+const localPdfObjectUrls = new Map();
+
+function openAttachmentDb() {
+  if (typeof indexedDB === 'undefined') {
+    return Promise.reject(new Error('This browser does not support local PDF attachment storage.'));
+  }
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(ATTACHMENT_DB_NAME, 1);
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains(ATTACHMENT_STORE_NAME)) {
+        request.result.createObjectStore(ATTACHMENT_STORE_NAME);
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error('Could not open local PDF storage.'));
+  });
+}
+
+async function savePlanPdfLocal(file) {
+  const id = typeof crypto !== 'undefined' && crypto.randomUUID
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const db = await openAttachmentDb();
+  try {
+    await new Promise((resolve, reject) => {
+      const transaction = db.transaction(ATTACHMENT_STORE_NAME, 'readwrite');
+      transaction.objectStore(ATTACHMENT_STORE_NAME).put(file, id);
+      transaction.oncomplete = resolve;
+      transaction.onerror = () => reject(transaction.error || new Error('Could not save the PDF locally.'));
+      transaction.onabort = () => reject(transaction.error || new Error('Local PDF storage was aborted.'));
+    });
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new Error(`Could not save the PDF in browser storage. Check available storage space. (${detail})`);
+  } finally {
+    db.close();
+  }
+  return `local-pdf:${id}`;
+}
+
+export async function resolvePlanPdfUrl(url) {
+  if (!String(url || '').startsWith('local-pdf:')) return url;
+  const id = url.slice('local-pdf:'.length);
+  if (localPdfObjectUrls.has(id)) return localPdfObjectUrls.get(id);
+  const db = await openAttachmentDb();
+  let blob;
+  try {
+    blob = await new Promise((resolve, reject) => {
+      const request = db.transaction(ATTACHMENT_STORE_NAME, 'readonly')
+        .objectStore(ATTACHMENT_STORE_NAME)
+        .get(id);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error('Could not read the saved PDF.'));
+    });
+  } finally {
+    db.close();
+  }
+  if (!(blob instanceof Blob)) throw new Error('The saved PDF attachment could not be found in browser storage.');
+  const objectUrl = URL.createObjectURL(blob);
+  localPdfObjectUrls.set(id, objectUrl);
+  return objectUrl;
+}
 
 /**
  * @param {string} userId
@@ -56,6 +120,10 @@ async function request(path, options = {}) {
 
 /** @param {{ id: string, name: string, geojson: object, userId: string }} payload */
 export async function saveLayer(payload) {
+  const usesLocalPdf = (payload.geojson?.features || []).some((feature) =>
+    String(feature.properties?.plan_file_url || '').startsWith('local-pdf:')
+  );
+  if (usesLocalPdf) return saveLayerLocal(payload);
   const body = JSON.stringify(payload);
   const remote = await request('/api/layers', {
     method: 'POST',
@@ -81,11 +149,17 @@ export async function saveLayerRemote(payload) {
 }
 
 export async function uploadPlanPdf(file) {
-  const res = await fetch(`${API_BASE}/api/attachments`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/pdf' },
-    body: file,
-  });
+  let res;
+  try {
+    res = await fetch(`${API_BASE}/api/attachments`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/pdf' },
+      body: file,
+    });
+  } catch (error) {
+    console.warn('Import API unavailable; saving the PDF in browser storage.', error);
+    return savePlanPdfLocal(file);
+  }
   if (!res.ok) {
     const text = await res.text();
     throw new Error(text || `PDF upload failed (HTTP ${res.status}).`);
