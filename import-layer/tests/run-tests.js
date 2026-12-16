@@ -14,8 +14,10 @@ import {
 } from '../kmlToGeoJSON.js';
 import {
   hasKmlPolygonGeometry,
+  applyKmlImportStatus,
   isKmlLayoutBoundary,
   kmlGeometryIdentity,
+  kmlPropertyValue,
   kmlFeatureMatchesSearch,
   mergeKmlFeatureProperties,
 } from '../kmlFeatureUtils.js';
@@ -126,6 +128,27 @@ test('KML gut and survey number aliases remain distinct', () => {
   assert.equal(props.survey_no, '91');
 });
 
+test('KML review fields read common Google Earth property names', () => {
+  const properties = {
+    'Owner Name': 'Example Owner',
+    'Property No.': 'P-18',
+    'Plot Area (sq.m)': '250',
+    'Built Up Area': '110',
+    'No. of Floors': '2',
+    'Approval Number': 'SAN-42',
+    'Approval Date': '2025-03-10',
+    Description: 'Corner plot',
+  };
+  assert.equal(kmlPropertyValue(properties, 'owner_name'), 'Example Owner');
+  assert.equal(kmlPropertyValue(properties, 'property_id'), 'P-18');
+  assert.equal(kmlPropertyValue(properties, 'plot_area'), '250');
+  assert.equal(kmlPropertyValue(properties, 'built_up_area'), '110');
+  assert.equal(kmlPropertyValue(properties, 'floors'), '2');
+  assert.equal(kmlPropertyValue(properties, 'permit_no'), 'SAN-42');
+  assert.equal(kmlPropertyValue(properties, 'permit_date'), '2025-03-10');
+  assert.equal(kmlPropertyValue(properties, 'remarks'), 'Corner plot');
+});
+
 test('plot names containing layout are not mistaken for the layout boundary', () => {
   assert.equal(isKmlLayoutBoundary({ name: 'Layout Plot 12' }), false);
   assert.equal(isKmlLayoutBoundary({ name: 'Layout Boundary' }), true);
@@ -149,6 +172,17 @@ test('KML geometry identity ignores ring direction and starting vertex', () => {
   };
   assert.equal(hasKmlPolygonGeometry(multiGeometry), true);
   assert.notEqual(kmlGeometryIdentity(multiGeometry), '');
+});
+
+test('one selected import status applies to each KML plot without dropping properties', () => {
+  const feature = applyKmlImportStatus({
+    type: 'Feature',
+    properties: { owner_name: 'Example Owner', status: 'pending' },
+    geometry: null,
+  }, 'sanctioned');
+  assert.equal(feature.properties.status, 'sanctioned');
+  assert.equal(feature.properties.status_color_override, true);
+  assert.equal(feature.properties.owner_name, 'Example Owner');
 });
 
 test('KML plot search matches gut, survey, proposal and village values', () => {

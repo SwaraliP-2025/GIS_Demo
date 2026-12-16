@@ -32,6 +32,58 @@ export function hasKmlPolygonGeometry(geometry) {
 }
 
 /**
+ * Apply the status selected for a KML import to one plot feature.
+ * @param {object} feature
+ * @param {string} status
+ */
+export function applyKmlImportStatus(feature, status) {
+  return {
+    ...feature,
+    properties: {
+      ...(feature.properties || {}),
+      status,
+      status_color_override: true,
+    },
+  };
+}
+
+const KML_PROPERTY_ALIASES = {
+  gat_no: ['gat_number', 'gut_no', 'gut_number', 'gat', 'gut', 'cts_no', 'cts_number'],
+  survey_no: ['survey_number', 'survey'],
+  proposal_code: ['proposal', 'proposal_no', 'proposal_number', 'application_no', 'application_number'],
+  permit_no: ['permit_number', 'permission_no', 'approval_no', 'approval_number', 'sanction_no', 'order_no'],
+  permit_date: ['approval_date', 'sanction_date', 'date_of_approval'],
+  owner_name: ['owner', 'name_of_owner', 'land_owner', 'property_owner', 'applicant', 'applicant_name', 'holder_name'],
+  property_id: ['property_no', 'plot_id', 'plot_no', 'plot_number', 'parcel_id', 'parcel_no', 'unit_no'],
+  plot_area: ['area', 'land_area', 'area_sqm', 'area_sq_m', 'plot_area_sqm', 'plot_area_sq_m'],
+  built_up_area: ['builtup_area', 'building_area', 'construction_area', 'built_area'],
+  floors: ['floor_count', 'no_of_floors', 'number_of_floors', 'storeys', 'stories'],
+  remarks: ['remark', 'description', 'details', 'notes'],
+};
+
+function normalizeKmlPropertyName(value) {
+  return String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+}
+
+/**
+ * Read canonical KML fields from common Google Earth ExtendedData aliases.
+ * @param {Record<string, unknown>} properties
+ * @param {string} key
+ */
+export function kmlPropertyValue(properties = {}, key) {
+  const canonicalKey = normalizeKmlPropertyName(key);
+  const directEntry = Object.entries(properties).find(([name]) =>
+    normalizeKmlPropertyName(name) === canonicalKey
+  );
+  if (directEntry && directEntry[1] != null && String(directEntry[1]).trim()) return directEntry[1];
+  const aliases = new Set((KML_PROPERTY_ALIASES[canonicalKey] || []).map(normalizeKmlPropertyName));
+  const aliasEntry = Object.entries(properties).find(([name]) =>
+    aliases.has(normalizeKmlPropertyName(name))
+  );
+  return aliasEntry?.[1] ?? '';
+}
+
+/**
  * Geometry-only key used to replace features when the same plot is imported again.
  * @param {object|null|undefined} geometry
  */

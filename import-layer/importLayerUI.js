@@ -17,8 +17,10 @@ import {
 } from './georeference.js';
 import {
   hasKmlPolygonGeometry,
+  applyKmlImportStatus,
   isKmlLayoutBoundary,
   kmlGeometryIdentity,
+  kmlPropertyValue,
   kmlFeatureMatchesSearch,
   mergeKmlFeatureProperties,
 } from './kmlFeatureUtils.js';
@@ -295,6 +297,8 @@ export function initImportLayers(opts) {
       .imp-plot-fields input,.imp-plot-fields select{display:block;width:100%;margin-top:3px}
       .imp-kml-shared-fields{margin:10px 0}
       .imp-pdf-input{display:block;margin:10px 0}
+      .imp-kml-status{display:block;margin:10px 0;font-size:12px}
+      .imp-kml-status select{display:block;width:100%;margin-top:4px}
       .imp-kml-review{margin:10px 12px;padding:10px;border:1px solid var(--line,#d5d9d4);border-radius:6px;background:var(--pan,#fff)}
       .imp-kml-review[hidden]{display:none!important}
       .imp-kml-review h4{margin:0 0 6px;font-size:13px}
@@ -996,7 +1000,6 @@ export function initImportLayers(opts) {
       !!saved.plan_file_url && saved.plan_file_url !== PLAN_PDF_URL
     );
     const kmlFields = [
-      ['status', 'Status'],
       ['permit_no', 'Permit number'],
       ['owner_name', 'Owner'],
       ['property_id', 'Property ID'],
@@ -1016,27 +1019,19 @@ export function initImportLayers(opts) {
       ['gunthewari', 'Gunthewari'],
       ['unauthorised', 'Unauthorised'],
     ];
-    const kmlValue = (props, key) => {
-      const aliases = {
-        gat_no: ['gat_no', 'gat_number', 'gut_no', 'gut_number', 'gat', 'gut', 'cts_no', 'cts_number'],
-        survey_no: ['survey_no', 'survey_number', 'survey'],
-        proposal_code: ['proposal_code', 'proposal'],
-      };
-      const match = Object.entries(props).find(([name]) =>
-        (aliases[key] || [key]).includes(name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''))
-      );
-      return props[key] ?? match?.[1] ?? '';
-    };
     const sharedKmlFieldValue = (key) => {
       const values = plotFeatures.map(({ feature, saved }) => {
-        const savedValue = saved[key];
+        const savedValue = kmlPropertyValue(saved, key);
         const value = savedValue != null && String(savedValue).trim() !== ''
-          ? savedValue : kmlValue(feature.properties || {}, key);
+          ? savedValue : kmlPropertyValue(feature.properties || {}, key);
         return String(value ?? '').trim();
       }).filter(Boolean);
       const uniqueValues = [...new Set(values)];
       return uniqueValues.length === 1 ? uniqueValues[0] : '';
     };
+    const missingKmlFieldCount = (key) => plotFeatures.filter(({ feature, saved }) =>
+      !String(kmlPropertyValue(saved, key) || kmlPropertyValue(feature.properties || {}, key) || '').trim()
+    ).length;
 
     el.innerHTML = `
       ${isKml ? '<div class="imp-kml-card">' : '<div class="imp-modal-box">'}
@@ -1049,13 +1044,20 @@ export function initImportLayers(opts) {
           <li>Attributes: ${esc(attrs)}${sum.attributeColumns.length > 12 ? '…' : ''}</li>
         </ul>
         ${isKml ? `
-          <p>Enter Gut / Gat number, survey number, and proposal code once; they will be applied to every plot in this KML. Status and other details are optional. The original KML geometry and styling are preserved.</p>
+          <p>Select one status for this KML import. It will be applied consistently to all plots. Values present in the KML are prefilled per plot; enter a shared Gut / Gat, survey number, or proposal code only when plots are missing that value. The original KML geometry and other KML details are preserved.</p>
           <p>The PDF attachment field above is optional. ${hasSavedPdf ? 'The existing PDF remains attached if you do not choose a replacement.' : 'If attached, the PDF will be saved with these plots.'}</p>
           <p class="imp-kml-error" role="alert" hidden></p>
+          ${plotFeatures.length ? `<label class="imp-kml-status">Status for all plots
+            <select data-kml-import-status required>
+              <option value="">Select status</option>
+              ${statusOptions.map(([value, label]) => `<option value="${value}">${label}</option>`).join('')}
+            </select>
+          </label>` : ''}
           ${plotFeatures.length ? `<div class="imp-plot-fields imp-kml-shared-fields">
-            ${requiredKmlFields.map(([key, label]) => `
-              <label>${label} *<input type="text" data-kml-shared-key="${key}" value="${esc(sharedKmlFieldValue(key))}" required></label>
-            `).join('')}
+            ${requiredKmlFields.map(([key, label]) => {
+              const isMissing = missingKmlFieldCount(key) > 0;
+              return `<label>${label}${isMissing ? ' *' : ''}<input type="text" data-kml-shared-key="${key}" value="${esc(sharedKmlFieldValue(key))}" ${isMissing ? 'required' : ''}></label>`;
+            }).join('')}
           </div>` : '<p class="note">No polygon plots found to edit.</p>'}
           <div class="imp-plot-rows">
             ${plotFeatures.length ? plotFeatures.map(({ feature, index, saved }) => {
@@ -1067,7 +1069,7 @@ export function initImportLayers(opts) {
                   ${kmlFields.map(([key, label]) => {
                     const savedValue = saved[key];
                     const value = savedValue != null && String(savedValue).trim() !== ''
-                      ? savedValue : kmlValue(props, key);
+                      ? savedValue : kmlPropertyValue(props, key);
                     if (key === 'status') {
                       const selectedStatus = statusOptions.some(([status]) =>
                         status === String(value || '').trim().toLowerCase()
@@ -1114,11 +1116,9 @@ export function initImportLayers(opts) {
           el.querySelectorAll('[data-kml-shared-key]').forEach((input) => {
             sharedValues[input.dataset.kmlSharedKey] = input.value.trim();
           });
-          const missingSharedFields = requiredKmlFields
-            .filter(([key]) => !sharedValues[key])
-            .map(([, label]) => label);
-          if (plotFeatures.length && missingSharedFields.length) {
-            throw new Error(`Enter these details once before saving: ${missingSharedFields.join(', ')}.`);
+          const importStatus = el.querySelector('[data-kml-import-status]')?.value || '';
+          if (plotFeatures.length && !importStatus) {
+            throw new Error('Select one status to apply to all plots in this KML.');
           }
           edits.forEach((values, index) => {
             const feature = enriched.features[index];
@@ -1128,14 +1128,26 @@ export function initImportLayers(opts) {
               status_color_override: true,
             };
           });
-          plotFeatures.forEach(({ index }) => {
+          const plotsMissingRequiredFields = [];
+          plotFeatures.forEach(({ index, feature: sourceFeature, saved }) => {
             const feature = enriched.features[index];
-            feature.properties = {
-              ...feature.properties,
-              ...sharedValues,
-              status_color_override: true,
-            };
+            const missing = [];
+            requiredKmlFields.forEach(([key, label]) => {
+              const value = kmlPropertyValue(sourceFeature.properties || {}, key) ||
+                kmlPropertyValue(saved, key) ||
+                sharedValues[key] ||
+                '';
+              if (!String(value).trim()) missing.push(label);
+              else feature.properties[key] = value;
+            });
+            if (missing.length) plotsMissingRequiredFields.push({ index, missing });
+            enriched.features[index] = applyKmlImportStatus(feature, importStatus);
           });
+          if (plotsMissingRequiredFields.length) {
+            const missingCount = plotsMissingRequiredFields.length;
+            const missingFields = [...new Set(plotsMissingRequiredFields.flatMap(({ missing }) => missing))];
+            throw new Error(`Some plots are missing required identifiers: ${missingFields.join(', ')} (${missingCount} plot(s)). KML values are used automatically; enter a shared value above only to fill missing data.`);
+          }
           const pdf = document.getElementById('imp-kml-pdf')?.files?.[0];
           if (pdf) {
             if (pdf.type !== 'application/pdf' && !/\.pdf$/i.test(pdf.name)) {
