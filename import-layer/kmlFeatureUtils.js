@@ -57,6 +57,31 @@ export function kmlGeometryIdentity(geometry) {
 }
 
 /**
+ * Search imported KML properties and source names by plot identifier or place.
+ * @param {object|null|undefined} feature
+ * @param {string} query
+ * @param {string} layerName
+ */
+export function kmlFeatureMatchesSearch(feature, query, layerName = '') {
+  const normalize = (value) => String(value ?? '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+  const normalizedQuery = normalize(query);
+  if (!normalizedQuery) return false;
+  const valueQuery = normalizedQuery.replace(
+    /^(?:(?:gut\s+gat|gut|gat|survey|proposal)(?:\s+(?:number|no|code))?\s+)/,
+    ''
+  );
+  const needles = [...new Set([normalizedQuery, valueQuery].filter(Boolean))];
+  const properties = feature?.properties || {};
+  const searchableValues = Object.values(properties)
+    .filter((value) => typeof value === 'string' || typeof value === 'number');
+  const haystack = normalize([...searchableValues, layerName].join(' '));
+  return needles.some((needle) => haystack.includes(needle));
+}
+
+/**
  * Keep previously saved plot values when a re-import leaves them blank.
  * @param {Record<string, unknown>} previous
  * @param {Record<string, unknown>} incoming

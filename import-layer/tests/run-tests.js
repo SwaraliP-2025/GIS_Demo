@@ -16,6 +16,7 @@ import {
   hasKmlPolygonGeometry,
   isKmlLayoutBoundary,
   kmlGeometryIdentity,
+  kmlFeatureMatchesSearch,
   mergeKmlFeatureProperties,
 } from '../kmlFeatureUtils.js';
 import fs from 'fs';
@@ -148,6 +149,24 @@ test('KML geometry identity ignores ring direction and starting vertex', () => {
   };
   assert.equal(hasKmlPolygonGeometry(multiGeometry), true);
   assert.notEqual(kmlGeometryIdentity(multiGeometry), '');
+});
+
+test('KML plot search matches gut, survey, proposal and village values', () => {
+  const feature = {
+    type: 'Feature',
+    properties: {
+      gat_no: '12/3',
+      survey_no: '91',
+      proposal_code: 'PR-204',
+      village_name: 'Tisgaon',
+    },
+    geometry: null,
+  };
+  assert(kmlFeatureMatchesSearch(feature, 'Gut number 12/3'));
+  assert(kmlFeatureMatchesSearch(feature, 'Survey no 91'));
+  assert(kmlFeatureMatchesSearch(feature, 'Proposal code PR-204'));
+  assert(kmlFeatureMatchesSearch(feature, 'Tisgaon'));
+  assert(!kmlFeatureMatchesSearch(feature, 'Paithan'));
 });
 
 test('KML re-import retains saved identifiers and PDF while applying the latest status', () => {

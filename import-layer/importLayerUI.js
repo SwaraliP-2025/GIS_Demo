@@ -19,6 +19,7 @@ import {
   hasKmlPolygonGeometry,
   isKmlLayoutBoundary,
   kmlGeometryIdentity,
+  kmlFeatureMatchesSearch,
   mergeKmlFeatureProperties,
 } from './kmlFeatureUtils.js';
 import {
@@ -71,6 +72,7 @@ export function initImportLayers(opts) {
   let doubleClickWasEnabled = false;
 
   buildDom();
+  bindImportedPlotSearch();
   ensureImagePane();
   loadPersistedLayers();
   refreshLegend();
@@ -80,6 +82,39 @@ export function initImportLayers(opts) {
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/"/g, '&quot;');
+  }
+
+  function bindImportedPlotSearch() {
+    const mapSearch = document.getElementById('ms');
+    const villageSearch = document.getElementById('q');
+    const mapSearchButton = document.getElementById('ms-go');
+    if (mapSearch) {
+      mapSearch.placeholder = 'Search village, Gut/Gat, survey or proposal';
+      mapSearch.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' && searchImportedPlots(mapSearch.value)) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+        }
+      }, true);
+    }
+    if (villageSearch) {
+      villageSearch.placeholder = 'Search village, Gut/Gat, survey or proposal';
+      villageSearch.setAttribute('aria-label', 'Search villages and imported plots');
+      villageSearch.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' && searchImportedPlots(villageSearch.value)) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+        }
+      }, true);
+    }
+    if (mapSearchButton && mapSearch) {
+      mapSearchButton.addEventListener('click', (event) => {
+        if (searchImportedPlots(mapSearch.value)) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+        }
+      }, true);
+    }
   }
 
   function buildDom() {
@@ -257,6 +292,7 @@ export function initImportLayers(opts) {
       .imp-plot-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:5px 8px;padding-top:8px}
       .imp-plot-fields label{font-size:11px;color:var(--mut,#5d6b73)}
       .imp-plot-fields input,.imp-plot-fields select{display:block;width:100%;margin-top:3px}
+      .imp-kml-shared-fields{margin:10px 0}
       .imp-pdf-input{display:block;margin:10px 0}
       .imp-kml-review{margin:10px 12px;padding:10px;border:1px solid var(--line,#d5d9d4);border-radius:6px;background:var(--pan,#fff)}
       .imp-kml-review[hidden]{display:none!important}
@@ -960,9 +996,6 @@ export function initImportLayers(opts) {
     );
     const kmlFields = [
       ['status', 'Status'],
-      ['gat_no', 'Gut / Gat number'],
-      ['survey_no', 'Survey number'],
-      ['proposal_code', 'Proposal code'],
       ['permit_no', 'Permit number'],
       ['owner_name', 'Owner'],
       ['property_id', 'Property ID'],
@@ -971,7 +1004,11 @@ export function initImportLayers(opts) {
       ['floors', 'Floors'],
       ['remarks', 'Remarks'],
     ];
-    const requiredKmlFields = new Set(['gat_no', 'survey_no', 'proposal_code']);
+    const requiredKmlFields = [
+      ['gat_no', 'Gut / Gat number'],
+      ['survey_no', 'Survey number'],
+      ['proposal_code', 'Proposal code'],
+    ];
     const statusOptions = [
       ['pending', 'Pending'],
       ['sanctioned', 'Sanctioned'],
@@ -989,6 +1026,16 @@ export function initImportLayers(opts) {
       );
       return props[key] ?? match?.[1] ?? '';
     };
+    const sharedKmlFieldValue = (key) => {
+      const values = plotFeatures.map(({ feature, saved }) => {
+        const savedValue = saved[key];
+        const value = savedValue != null && String(savedValue).trim() !== ''
+          ? savedValue : kmlValue(feature.properties || {}, key);
+        return String(value ?? '').trim();
+      }).filter(Boolean);
+      const uniqueValues = [...new Set(values)];
+      return uniqueValues.length === 1 ? uniqueValues[0] : '';
+    };
 
     el.innerHTML = `
       ${isKml ? '<div class="imp-kml-card">' : '<div class="imp-modal-box">'}
@@ -1001,9 +1048,14 @@ export function initImportLayers(opts) {
           <li>Attributes: ${esc(attrs)}${sum.attributeColumns.length > 12 ? '…' : ''}</li>
         </ul>
         ${isKml ? `
-          <p>Gut / Gat number, survey number, and proposal code are required for each plot. Status and other details are optional. The original KML geometry and styling are preserved.</p>
+          <p>Enter Gut / Gat number, survey number, and proposal code once; they will be applied to every plot in this KML. Status and other details are optional. The original KML geometry and styling are preserved.</p>
           <p>The PDF attachment field above is optional. ${hasSavedPdf ? 'The existing PDF remains attached if you do not choose a replacement.' : 'If attached, the PDF will be saved with these plots.'}</p>
           <p class="imp-kml-error" role="alert" hidden></p>
+          ${plotFeatures.length ? `<div class="imp-plot-fields imp-kml-shared-fields">
+            ${requiredKmlFields.map(([key, label]) => `
+              <label>${label} *<input type="text" data-kml-shared-key="${key}" value="${esc(sharedKmlFieldValue(key))}" required></label>
+            `).join('')}
+          </div>` : '<p class="note">No polygon plots found to edit.</p>'}
           <div class="imp-plot-rows">
             ${plotFeatures.length ? plotFeatures.map(({ feature, index, saved }) => {
               const props = feature.properties || {};
@@ -1023,8 +1075,7 @@ export function initImportLayers(opts) {
                         ${statusOptions.map(([v, text]) => `<option value="${v}" ${selectedStatus === v ? 'selected' : ''}>${text}</option>`).join('')}
                       </select></label>`;
                     }
-                    const required = requiredKmlFields.has(key);
-                    return `<label>${label}${required ? ' *' : ''}<input type="text" data-kml-index="${index}" data-kml-key="${key}" value="${esc(value)}" ${required ? 'required' : ''}></label>`;
+                    return `<label>${label}<input type="text" data-kml-index="${index}" data-kml-key="${key}" value="${esc(value)}"></label>`;
                   }).join('')}
                 </div>
               </details>`;
@@ -1058,6 +1109,16 @@ export function initImportLayers(opts) {
             values[input.dataset.kmlKey] = input.value;
             edits.set(index, values);
           });
+          const sharedValues = {};
+          el.querySelectorAll('[data-kml-shared-key]').forEach((input) => {
+            sharedValues[input.dataset.kmlSharedKey] = input.value.trim();
+          });
+          const missingSharedFields = requiredKmlFields
+            .filter(([key]) => !sharedValues[key])
+            .map(([, label]) => label);
+          if (plotFeatures.length && missingSharedFields.length) {
+            throw new Error(`Enter these details once before saving: ${missingSharedFields.join(', ')}.`);
+          }
           edits.forEach((values, index) => {
             const feature = enriched.features[index];
             feature.properties = {
@@ -1066,13 +1127,14 @@ export function initImportLayers(opts) {
               status_color_override: true,
             };
           });
-          const plotsMissingRequiredFields = plotFeatures.filter(({ index }) => {
-            const props = enriched.features[index]?.properties || {};
-            return [...requiredKmlFields].some((key) => !String(props[key] ?? '').trim());
+          plotFeatures.forEach(({ index }) => {
+            const feature = enriched.features[index];
+            feature.properties = {
+              ...feature.properties,
+              ...sharedValues,
+              status_color_override: true,
+            };
           });
-          if (plotsMissingRequiredFields.length) {
-            throw new Error(`Enter Gut / Gat number, survey number, and proposal code for each plot. ${plotsMissingRequiredFields.length} plot(s) are missing one or more required fields.`);
-          }
           const pdf = document.getElementById('imp-kml-pdf')?.files?.[0];
           if (pdf) {
             if (pdf.type !== 'application/pdf' && !/\.pdf$/i.test(pdf.name)) {
@@ -1438,6 +1500,53 @@ export function initImportLayers(opts) {
     return !rec.gdb && rec.fc.features?.some((feature) =>
       /\.(?:kml|kmz)$/i.test(String(feature.properties?.source_file || ''))
     );
+  }
+
+  function searchImportedPlots(query) {
+    const matches = [];
+    layers.forEach((rec) => {
+      if (!isImportedKmlRecord(rec)) return;
+      (rec.fc.features || []).forEach((feature) => {
+        if (!hasKmlPolygonGeometry(feature.geometry) ||
+          isKmlLayoutBoundary(feature.properties || {}) ||
+          !kmlFeatureMatchesSearch(feature, query, rec.name)) return;
+        matches.push({ rec, feature });
+      });
+    });
+    if (!matches.length) return false;
+
+    if (filters.status || filters.gat_no) {
+      filters.status = '';
+      filters.gat_no = '';
+      document.getElementById('imp-f-status').value = '';
+      document.getElementById('imp-f-gat').value = '';
+      redrawAll();
+    }
+
+    const records = new Set(matches.map(({ rec }) => rec));
+    records.forEach((rec) => {
+      if (!rec.visible) {
+        rec.visible = true;
+        rec.group.addTo(map);
+      }
+    });
+    renderLayerList();
+
+    const bounds = L.latLngBounds([]);
+    matches.forEach(({ feature }) => {
+      const featureBounds = L.geoJSON(feature).getBounds();
+      if (featureBounds.isValid()) bounds.extend(featureBounds);
+    });
+    if (!bounds.isValid()) return false;
+    map.fitBounds(bounds.pad(0.12), { maxZoom: 17 });
+    if (matches.length === 1) showFeatureDetails(matches[0].feature);
+    const status = document.getElementById('sb');
+    if (status) {
+      status.textContent = matches.length === 1
+        ? 'Plot found and zoomed to. Its details are open.'
+        : `${matches.length} imported plots matched and are in view. Click a plot to view its details.`;
+    }
+    return true;
   }
 
   async function addKmlLayer(name, fc, sourceFile) {
