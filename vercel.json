@@ -1,0 +1,10 @@
+{
+  "buildCommand": "cd import-layer/server && npm install",
+  "public": ".",
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "import-layer/server/server.js"
+    }
+  ]
+}

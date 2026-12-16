@@ -309,13 +309,12 @@ export function initImportLayers(opts) {
       closePortalAuthDialog();
       openImportPanel();
     };
-    const sanctionedLayoutToggle = document.getElementById('imp-layout-layer-toggle');
-    sanctionedLayoutToggle.onchange = (event) => {
+    // Use event delegation on the root to handle sanctioned layouts checkbox
+    document.addEventListener('change', (event) => {
       if (!event.target.matches('#imp-sanctioned-layouts')) return;
       sanctionedLayoutsOnly = event.target.checked;
-      renderImportedLayoutLayerControl();
       redrawAll();
-    };
+    });
     document.getElementById('portal-auth-close').onclick = closePortalAuthDialog;
     document.getElementById('portal-auth-dialog').onclick = (event) => {
       if (event.target === event.currentTarget) closePortalAuthDialog();
@@ -363,10 +362,7 @@ export function initImportLayers(opts) {
       redrawAll();
     };
 
-    document.getElementById('imp-sanctioned-layouts').onchange = (e) => {
-      sanctionedLayoutsOnly = e.target.checked;
-      redrawAll();
-    };
+    // Event is handled via event delegation above (line 314)
 
     document.getElementById('imp-image-file').onchange = (e) => {
       const file = e.target.files?.[0];
@@ -1961,12 +1957,26 @@ export function initImportLayers(opts) {
     rec.renderToken = token;
     const isKml = isImportedKmlRecord(rec);
     const showWholeSanctionedLayout = isKml && sanctionedLayoutsOnly && hasSanctionedLayout(rec);
+    
+    // Filter features: show sanctioned layout if checkbox is checked, otherwise apply normal filters
     const filtered = {
       type: 'FeatureCollection',
       features: rec.gdb
         ? rec.fc.features
-        : rec.fc.features.filter((f) => (isKml ? showWholeSanctionedLayout : (!sanctionedLayoutsOnly && featurePassesFilter(f.properties)))),
+        : rec.fc.features.filter((f) => {
+            if (isKml && showWholeSanctionedLayout) {
+              // Show ALL features from this sanctioned KML layout
+              return true;
+            }
+            if (isKml && sanctionedLayoutsOnly) {
+              // Sanctioned checkbox is ON but this layout doesn't have sanctioned plots
+              return false;
+            }
+            // Normal filtering for non-KML or when sanctioned checkbox is OFF
+            return !sanctionedLayoutsOnly && featurePassesFilter(f.properties);
+          }),
     };
+    
     if (rec.gdb) {
       rec.layer = rec.group;
       let offset = 0;
@@ -2008,6 +2018,8 @@ export function initImportLayers(opts) {
     });
     gj.addTo(rec.group);
     rec.layer = gj;
+    
+    // Show layer if it's visible AND (sanctioned checkbox ON with this layout having sanctioned plots OR sanctioned checkbox OFF)
     if (rec.visible && ((!sanctionedLayoutsOnly && !isKml) || showWholeSanctionedLayout)) {
       rec.group.addTo(map);
     } else {

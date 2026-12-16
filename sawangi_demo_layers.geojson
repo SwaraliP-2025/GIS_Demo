@@ -1,0 +1,104 @@
+{
+  "type": "FeatureCollection",
+  "name": "Sawangi Demo Layouts",
+  "metadata": {
+    "village": "Sawangi",
+    "taluka": "Chhatrapati Sambhajinagar",
+    "district": "Chhatrapati Sambhajinagar"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "sawangi-layout-sanctioned-01",
+      "properties": {
+        "name": "Sanctioned Layout - Sector A",
+        "layer": "layout",
+        "layout_type": "sanctioned",
+        "layout_key": "SAWANGI-SL-A",
+        "code": "SL-A",
+        "approval_date": "2023-01-15",
+        "approval_no": "CSMA/2023/001",
+        "authority": "CSMRDA",
+        "area_ha": 45.0,
+        "plots_count": 180,
+        "plot_size_sqm": 2500,
+        "category": "Residential",
+        "source_file": "sawangi_sanctioned.kml"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [75.371, 19.965],
+            [75.375, 19.965],
+            [75.375, 19.973],
+            [75.371, 19.973],
+            [75.371, 19.965]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "sawangi-layout-sanctioned-02",
+      "properties": {
+        "name": "Sanctioned Layout - Sector B",
+        "layer": "layout",
+        "layout_type": "sanctioned",
+        "layout_key": "SAWANGI-SL-B",
+        "code": "SL-B",
+        "approval_date": "2023-03-22",
+        "approval_no": "CSMA/2023/008",
+        "authority": "CSMRDA",
+        "area_ha": 32.0,
+        "plots_count": 128,
+        "plot_size_sqm": 2500,
+        "category": "Residential",
+        "source_file": "sawangi_sanctioned.kml"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [75.376, 19.965],
+            [75.381, 19.965],
+            [75.381, 19.973],
+            [75.376, 19.973],
+            [75.376, 19.965]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "sawangi-layout-pending-01",
+      "properties": {
+        "name": "Pending Layout - Extension",
+        "layer": "layout",
+        "layout_type": "pending",
+        "layout_key": "SAWANGI-PL-EXT",
+        "code": "PL-EXT",
+        "submitted_date": "2024-10-15",
+        "proposal_no": "CSMA/2024/045",
+        "authority": "CSMRDA",
+        "area_ha": 28.0,
+        "plots_count": 95,
+        "plot_size_sqm": 2500,
+        "category": "Mixed Use",
+        "source_file": "sawangi_pending.kml"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [75.371, 19.957],
+            [75.381, 19.957],
+            [75.381, 19.964],
+            [75.371, 19.964],
+            [75.371, 19.957]
+          ]
+        ]
+      }
+    }
+  ]
+}
