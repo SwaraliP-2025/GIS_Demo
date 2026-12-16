@@ -461,6 +461,8 @@ function isGdalUnavailable(message) {
 }
 
 const PORT = process.env.PORT || 3927;
-app.listen(PORT, '127.0.0.1', () => {
-  console.log(`CSMRDA import-layer API (JSON store) on http://127.0.0.1:${PORT}`);
+const HOST = process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1';
+app.listen(PORT, HOST, () => {
+  const url = process.env.NODE_ENV === 'production' ? `http://localhost:${PORT}` : `http://127.0.0.1:${PORT}`;
+  console.log(`CSMRDA import-layer API (JSON store) on ${url}`);
 });
