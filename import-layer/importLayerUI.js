@@ -16,6 +16,11 @@ import {
   transformFeatureCollectionSimilarity,
 } from './georeference.js';
 import {
+  isKmlLayoutBoundary,
+  kmlGeometryIdentity,
+  mergeKmlFeatureProperties,
+} from './kmlFeatureUtils.js';
+import {
   DEFAULT_EPSG_SUGGEST,
   PLAN_PDF_URL,
   styleForStatus,
@@ -906,13 +911,26 @@ export function initImportLayers(opts) {
       ? `${sum.bbox.minLon.toFixed(5)}, ${sum.bbox.minLat.toFixed(5)} → ${sum.bbox.maxLon.toFixed(5)}, ${sum.bbox.maxLat.toFixed(5)}`
       : '—';
     const isKml = /\.(?:kml|kmz)$/i.test(filename);
+    const savedByGeometry = new Map();
+    if (isKml) {
+      [...layers.values()].filter(isImportedKmlRecord).forEach((rec) => {
+        rec.fc.features.forEach((feature) => {
+          const identity = kmlGeometryIdentity(feature.geometry);
+          if (identity) savedByGeometry.set(identity, feature.properties || {});
+        });
+      });
+    }
     const plotFeatures = isKml
       ? (fc.features || []).map((feature, index) => ({ feature, index }))
         .filter(({ feature }) =>
           ['Polygon', 'MultiPolygon'].includes(feature.geometry?.type) &&
-          !isLayoutFeature(feature.properties || {})
-        )
+          !isKmlLayoutBoundary(feature.properties || {})
+        ).map((entry) => ({
+          ...entry,
+          saved: savedByGeometry.get(kmlGeometryIdentity(entry.feature.geometry)) || {},
+        }))
       : [];
+    const hasSavedPdf = plotFeatures.some(({ saved }) => !!saved.plan_file_url);
     const kmlFields = [
       ['status', 'Status'],
       ['gat_no', 'Gut / Gat number'],
@@ -957,20 +975,26 @@ export function initImportLayers(opts) {
         ${isKml ? `
           <p>Set each plot’s status and details before it is added to the map. The original KML geometry and styling are preserved.</p>
           <label class="imp-pdf-input">Attach a PDF for these plots
-            <input type="file" id="imp-kml-pdf" accept="application/pdf,.pdf">
+            <input type="file" id="imp-kml-pdf" accept="application/pdf,.pdf" ${plotFeatures.length && !hasSavedPdf ? 'required' : ''}>
           </label>
+          ${hasSavedPdf ? '<p class="note">The existing PDF remains attached if you do not choose a replacement.</p>' : ''}
           <div class="imp-plot-rows">
-            ${plotFeatures.length ? plotFeatures.map(({ feature, index }) => {
+            ${plotFeatures.length ? plotFeatures.map(({ feature, index, saved }) => {
               const props = feature.properties || {};
-              const title = props.name || props.Name || `Plot ${index + 1}`;
+              const title = props.name || props.Name || saved.name || `Plot ${index + 1}`;
               return `<details class="imp-plot-row" ${plotFeatures.length <= 8 ? 'open' : ''}>
                 <summary>${esc(title)}</summary>
                 <div class="imp-plot-fields">
                   ${kmlFields.map(([key, label]) => {
-                    const value = kmlValue(props, key);
+                    const savedValue = saved[key];
+                    const value = savedValue != null && String(savedValue).trim() !== ''
+                      ? savedValue : kmlValue(props, key);
                     if (key === 'status') {
+                      const selectedStatus = statusOptions.some(([status]) =>
+                        status === String(value || '').trim().toLowerCase()
+                      ) ? String(value || '').trim().toLowerCase() : 'pending';
                       return `<label>${label}<select data-kml-index="${index}" data-kml-key="${key}">
-                        ${statusOptions.map(([v, text]) => `<option value="${v}" ${String(value || 'pending').toLowerCase() === v ? 'selected' : ''}>${text}</option>`).join('')}
+                        ${statusOptions.map(([v, text]) => `<option value="${v}" ${selectedStatus === v ? 'selected' : ''}>${text}</option>`).join('')}
                       </select></label>`;
                     }
                     return `<label>${label}<input type="text" data-kml-index="${index}" data-kml-key="${key}" value="${esc(value)}"></label>`;
@@ -983,7 +1007,7 @@ export function initImportLayers(opts) {
         ${!sum.wgs84Likely ? `<p class="imp-warn">⚠ Coordinates may not be WGS84 — check before confirming.</p>` : ''}
         <div class="imp-actions">
           <button type="button" class="g" id="imp-prev-cancel">Cancel</button>
-          <button type="button" class="b" id="imp-prev-ok">Add to map</button>
+          <button type="button" class="b" id="imp-prev-ok">${isKml ? 'Save & add plots to map' : 'Add to map'}</button>
         </div>
       </div>`;
 
@@ -1008,21 +1032,25 @@ export function initImportLayers(opts) {
             feature.properties = {
               ...feature.properties,
               ...values,
-              status_color_override: values.status !== (fc.features[index].properties?.status || 'pending'),
+              status_color_override: true,
             };
           });
           const pdf = document.getElementById('imp-kml-pdf')?.files?.[0];
+          if (!pdf && plotFeatures.length && !hasSavedPdf) {
+            throw new Error('Attach a PDF document before saving these KML plots.');
+          }
           if (pdf) {
             if (pdf.type !== 'application/pdf' && !/\.pdf$/i.test(pdf.name)) {
               throw new Error('Choose a PDF document.');
             }
             const pdfUrl = await uploadPlanPdf(pdf);
             enriched.features.forEach((feature) => {
-              if (!isLayoutFeature(feature.properties || {})) feature.properties.plan_file_url = pdfUrl;
+              if (!isKmlLayoutBoundary(feature.properties || {})) feature.properties.plan_file_url = pdfUrl;
             });
           }
         }
-        await addLayer(filename.replace(/\.[^.]+$/, ''), enriched, filename);
+        if (isKml) await addKmlLayer(filename.replace(/\.[^.]+$/, ''), enriched, filename);
+        else await addLayer(filename.replace(/\.[^.]+$/, ''), enriched, filename);
         el.hidden = true;
       } catch (error) {
         addButton.disabled = false;
@@ -1105,18 +1133,6 @@ export function initImportLayers(opts) {
         if (det) det.onclick = () => showAttrPanel(layerId, f, true);
       }, 0);
     });
-  }
-
-  function isLayoutFeature(props) {
-    const text = [
-      props.category,
-      props.Category,
-      props.classification,
-      props.type,
-      props.name,
-      props.description,
-    ].map((value) => String(value || '')).join(' ');
-    return /\b(?:layout|site\s*boundary|area\s*boundary|overall\s*area)\b/i.test(text);
   }
 
   function showAttrPanel(layerId, feature, editAll) {
@@ -1317,6 +1333,90 @@ export function initImportLayers(opts) {
     refreshLegend();
     onLegendChange?.();
     return rec;
+  }
+
+  function isImportedKmlRecord(rec) {
+    return !rec.gdb && rec.fc.features?.some((feature) =>
+      /\.(?:kml|kmz)$/i.test(String(feature.properties?.source_file || ''))
+    );
+  }
+
+  async function addKmlLayer(name, fc, sourceFile) {
+    const incoming = fc.features || [];
+    const identities = new Set(incoming.map((feature) => kmlGeometryIdentity(feature.geometry)).filter(Boolean));
+    const existing = [...layers.values()].filter(isImportedKmlRecord);
+    const sameName = existing.find((rec) => rec.name === name);
+    const overlap = existing.map((rec) => ({
+      rec,
+      count: rec.fc.features.filter((feature) => identities.has(kmlGeometryIdentity(feature.geometry))).length,
+    })).sort((a, b) => b.count - a.count)[0];
+    const target = sameName || (overlap?.count ? overlap.rec : null);
+    filters.status = '';
+    filters.gat_no = '';
+    document.getElementById('imp-f-status').value = '';
+    document.getElementById('imp-f-gat').value = '';
+    if (!target) {
+      redrawAll();
+      return addLayer(name, fc, sourceFile);
+    }
+
+    const originals = new Map(existing.map((rec) => [rec, rec.fc]));
+    const changed = new Set();
+    const empty = [];
+    const previousByGeometry = new Map();
+    existing.forEach((rec) => rec.fc.features.forEach((feature) => {
+      const identity = kmlGeometryIdentity(feature.geometry);
+      if (identity) previousByGeometry.set(identity, feature.properties || {});
+    }));
+    incoming.forEach((feature) => {
+      const previous = previousByGeometry.get(kmlGeometryIdentity(feature.geometry));
+      if (previous) {
+        feature.properties = mergeKmlFeatureProperties(previous, feature.properties || {}, PLAN_PDF_URL);
+      }
+    });
+    existing.forEach((rec) => {
+      const remaining = rec.fc.features.filter((feature) =>
+        !identities.has(kmlGeometryIdentity(feature.geometry))
+      );
+      if (rec === target) {
+        rec.fc = { ...rec.fc, ...fc, features: [...remaining, ...incoming] };
+        rec.name = name;
+        changed.add(rec);
+      } else if (remaining.length !== rec.fc.features.length) {
+        rec.fc = { ...rec.fc, features: remaining };
+        if (remaining.length) changed.add(rec);
+        else empty.push(rec);
+      }
+    });
+
+    target.visible = true;
+    target.group.addTo(map);
+    redrawAll();
+    try {
+      for (const rec of changed) await persistLayer(rec);
+      for (const rec of empty) {
+        rec.renderToken = (rec.renderToken || 0) + 1;
+        map.removeLayer(rec.group);
+        layers.delete(rec.id);
+        await deleteLayer(rec.id);
+      }
+    } catch (error) {
+      originals.forEach((original, rec) => {
+        rec.fc = original;
+        layers.set(rec.id, rec);
+        rec.group.addTo(map);
+      });
+      redrawAll();
+      renderLayerList();
+      throw error;
+    }
+
+    const bounds = target.group.getBounds();
+    if (bounds.isValid()) map.fitBounds(bounds.pad(0.12));
+    renderLayerList();
+    refreshLegend();
+    onLegendChange?.();
+    return target;
   }
 
   function renderLayerList() {

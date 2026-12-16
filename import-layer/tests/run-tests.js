@@ -12,6 +12,11 @@ import {
   kmlStyleFromProperties,
   normalizeKmlProperties,
 } from '../kmlToGeoJSON.js';
+import {
+  isKmlLayoutBoundary,
+  kmlGeometryIdentity,
+  mergeKmlFeatureProperties,
+} from '../kmlFeatureUtils.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -117,6 +122,36 @@ test('KML gut and survey number aliases remain distinct', () => {
   });
   assert.equal(props.gat_no, '58/2');
   assert.equal(props.survey_no, '91');
+});
+
+test('plot names containing layout are not mistaken for the layout boundary', () => {
+  assert.equal(isKmlLayoutBoundary({ name: 'Layout Plot 12' }), false);
+  assert.equal(isKmlLayoutBoundary({ name: 'Layout Boundary' }), true);
+});
+
+test('KML geometry identity ignores ring direction and starting vertex', () => {
+  const first = {
+    type: 'Polygon',
+    coordinates: [[[1, 1], [2, 1], [2, 2], [1, 2], [1, 1]]],
+  };
+  const reversed = {
+    type: 'Polygon',
+    coordinates: [[[2, 2], [2, 1], [1, 1], [1, 2], [2, 2]]],
+  };
+  assert.equal(kmlGeometryIdentity(first), kmlGeometryIdentity(reversed));
+});
+
+test('KML re-import retains saved identifiers and PDF while applying the latest status', () => {
+  const updated = mergeKmlFeatureProperties(
+    { status: 'pending', gat_no: '58/2', survey_no: '91', proposal_code: 'PR-204', plan_file_url: '/attached.pdf' },
+    { status: 'sanctioned', gat_no: '', survey_no: '', proposal_code: '', plan_file_url: 'default.pdf' },
+    'default.pdf'
+  );
+  assert.equal(updated.status, 'sanctioned');
+  assert.equal(updated.gat_no, '58/2');
+  assert.equal(updated.survey_no, '91');
+  assert.equal(updated.proposal_code, 'PR-204');
+  assert.equal(updated.plan_file_url, '/attached.pdf');
 });
 
 test('import enrichment retains entered KML details and status', () => {

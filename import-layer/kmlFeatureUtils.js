@@ -1,0 +1,74 @@
+/**
+ * @param {Record<string, unknown>} props
+ */
+export function isKmlLayoutBoundary(props = {}) {
+  const descriptors = [
+    props.category, props.Category,
+    props.classification, props.Classification,
+    props.type, props.Type,
+    props.layer,
+  ]
+    .map((value) => String(value || '').trim())
+    .filter(Boolean);
+  if (descriptors.some((value) =>
+    /^(?:layout(?:\s+(?:plan|area|boundary))?|(?:site|area|overall)\s+boundary)$/i.test(value) ||
+    /\b(?:layout|site|area|overall)\s+boundary\b|\bboundary\s+of\s+(?:the\s+)?(?:layout|area)\b/i.test(value)
+  )) {
+    return true;
+  }
+
+  const name = String(props.name || props.Name || '').trim();
+  return /^(?:(?:overall\s+)?layout(?:\s+(?:plan|area|boundary))?|(?:site|area|overall)\s+boundary)(?:\s*[-#]?\s*\d+)?$/i.test(name);
+}
+
+/**
+ * Geometry-only key used to replace features when the same plot is imported again.
+ * @param {object|null|undefined} geometry
+ */
+export function kmlGeometryIdentity(geometry) {
+  if (!geometry?.type || !geometry.coordinates) return '';
+  const positions = new Set();
+  const visit = (coordinates) => {
+    if (!Array.isArray(coordinates)) return;
+    if (typeof coordinates[0] === 'number' && typeof coordinates[1] === 'number') {
+      positions.add(`${Number(coordinates[0]).toFixed(7)},${Number(coordinates[1]).toFixed(7)}`);
+      return;
+    }
+    coordinates.forEach(visit);
+  };
+  visit(geometry.coordinates);
+  if (!positions.size) return '';
+  return `${geometry.type}:${[...positions].sort().join(';')}`;
+}
+
+/**
+ * Keep previously saved plot values when a re-import leaves them blank.
+ * @param {Record<string, unknown>} previous
+ * @param {Record<string, unknown>} incoming
+ * @param {string} defaultPdfUrl
+ */
+export function mergeKmlFeatureProperties(previous = {}, incoming = {}, defaultPdfUrl = '') {
+  const merged = { ...previous, ...incoming };
+  const retainedFields = [
+    'gat_no',
+    'survey_no',
+    'proposal_code',
+    'permit_no',
+    'permit_date',
+    'owner_name',
+    'property_id',
+    'floors',
+    'built_up_area',
+    'plot_area',
+    'plan_file_url',
+    'remarks',
+  ];
+  retainedFields.forEach((key) => {
+    const newValue = incoming[key];
+    const preserveDefaultPdf = key === 'plan_file_url' && newValue === defaultPdfUrl;
+    if ((newValue == null || String(newValue).trim() === '' || preserveDefaultPdf) && previous[key]) {
+      merged[key] = previous[key];
+    }
+  });
+  return merged;
+}
