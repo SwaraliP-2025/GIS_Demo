@@ -11,7 +11,7 @@ export function isKmlLayoutBoundary(props = {}) {
     .map((value) => String(value || '').trim())
     .filter(Boolean);
   if (descriptors.some((value) =>
-    /^(?:layout(?:\s+(?:plan|area|boundary))?|(?:site|area|overall)\s+boundary)$/i.test(value) ||
+    /^(?:layout\s+(?:plan|area|boundary)|(?:site|area|overall)\s+boundary)$/i.test(value) ||
     /\b(?:layout|site|area|overall)\s+boundary\b|\bboundary\s+of\s+(?:the\s+)?(?:layout|area)\b/i.test(value)
   )) {
     return true;
@@ -22,11 +22,26 @@ export function isKmlLayoutBoundary(props = {}) {
 }
 
 /**
+ * @param {object|null|undefined} geometry
+ */
+export function hasKmlPolygonGeometry(geometry) {
+  if (!geometry) return false;
+  if (geometry.type === 'Polygon' || geometry.type === 'MultiPolygon') return true;
+  return geometry.type === 'GeometryCollection' &&
+    (geometry.geometries || []).some(hasKmlPolygonGeometry);
+}
+
+/**
  * Geometry-only key used to replace features when the same plot is imported again.
  * @param {object|null|undefined} geometry
  */
 export function kmlGeometryIdentity(geometry) {
-  if (!geometry?.type || !geometry.coordinates) return '';
+  if (!geometry?.type) return '';
+  if (geometry.type === 'GeometryCollection') {
+    const identities = (geometry.geometries || []).map(kmlGeometryIdentity).filter(Boolean).sort();
+    return identities.length ? `GeometryCollection:${identities.join('|')}` : '';
+  }
+  if (!geometry.coordinates) return '';
   const positions = new Set();
   const visit = (coordinates) => {
     if (!Array.isArray(coordinates)) return;

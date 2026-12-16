@@ -13,6 +13,7 @@ import {
   normalizeKmlProperties,
 } from '../kmlToGeoJSON.js';
 import {
+  hasKmlPolygonGeometry,
   isKmlLayoutBoundary,
   kmlGeometryIdentity,
   mergeKmlFeatureProperties,
@@ -127,6 +128,8 @@ test('KML gut and survey number aliases remain distinct', () => {
 test('plot names containing layout are not mistaken for the layout boundary', () => {
   assert.equal(isKmlLayoutBoundary({ name: 'Layout Plot 12' }), false);
   assert.equal(isKmlLayoutBoundary({ name: 'Layout Boundary' }), true);
+  assert.equal(isKmlLayoutBoundary({ category: 'layout', name: 'Plot 12' }), false);
+  assert.equal(isKmlLayoutBoundary({ category: 'layout boundary' }), true);
 });
 
 test('KML geometry identity ignores ring direction and starting vertex', () => {
@@ -139,6 +142,12 @@ test('KML geometry identity ignores ring direction and starting vertex', () => {
     coordinates: [[[2, 2], [2, 1], [1, 1], [1, 2], [2, 2]]],
   };
   assert.equal(kmlGeometryIdentity(first), kmlGeometryIdentity(reversed));
+  const multiGeometry = {
+    type: 'GeometryCollection',
+    geometries: [first, { type: 'Point', coordinates: [3, 3] }],
+  };
+  assert.equal(hasKmlPolygonGeometry(multiGeometry), true);
+  assert.notEqual(kmlGeometryIdentity(multiGeometry), '');
 });
 
 test('KML re-import retains saved identifiers and PDF while applying the latest status', () => {

@@ -16,6 +16,7 @@ import {
   transformFeatureCollectionSimilarity,
 } from './georeference.js';
 import {
+  hasKmlPolygonGeometry,
   isKmlLayoutBoundary,
   kmlGeometryIdentity,
   mergeKmlFeatureProperties,
@@ -130,6 +131,7 @@ export function initImportLayers(opts) {
       <div class="imp-modal" id="imp-georef" hidden></div>
       <div class="imp-modal" id="imp-epsg" hidden></div>
       <div class="imp-modal" id="imp-gdb" hidden></div>
+      <div class="imp-modal" id="imp-feature-details" hidden></div>
     `;
 
     const roleSel = document.getElementById('imp-role');
@@ -249,6 +251,12 @@ export function initImportLayers(opts) {
       .imp-plot-fields label{font-size:11px;color:var(--mut,#5d6b73)}
       .imp-plot-fields input,.imp-plot-fields select{display:block;width:100%;margin-top:3px}
       .imp-pdf-input{display:block;margin:10px 0}
+      .imp-detail-box{max-width:min(760px,96vw)}
+      .imp-detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:12px 0}
+      .imp-detail-item{padding:8px;border:1px solid var(--line,#d5d9d4);border-radius:5px;overflow-wrap:anywhere}
+      .imp-detail-item b{display:block;font-size:11px;color:var(--mut,#5d6b73);margin-bottom:3px}
+      .imp-detail-status{text-transform:capitalize}
+      .imp-detail-pdf iframe{display:block;width:100%;height:min(58vh,560px);border:1px solid var(--line,#d5d9d4);background:#fff}
       @media(max-width:520px){.imp-image-bounds{grid-template-columns:1fr}}
     `;
     document.head.appendChild(style);
@@ -923,14 +931,16 @@ export function initImportLayers(opts) {
     const plotFeatures = isKml
       ? (fc.features || []).map((feature, index) => ({ feature, index }))
         .filter(({ feature }) =>
-          ['Polygon', 'MultiPolygon'].includes(feature.geometry?.type) &&
+          hasKmlPolygonGeometry(feature.geometry) &&
           !isKmlLayoutBoundary(feature.properties || {})
         ).map((entry) => ({
           ...entry,
           saved: savedByGeometry.get(kmlGeometryIdentity(entry.feature.geometry)) || {},
         }))
       : [];
-    const hasSavedPdf = plotFeatures.some(({ saved }) => !!saved.plan_file_url);
+    const hasSavedPdf = plotFeatures.length > 0 && plotFeatures.every(({ saved }) =>
+      !!saved.plan_file_url && saved.plan_file_url !== PLAN_PDF_URL
+    );
     const kmlFields = [
       ['status', 'Status'],
       ['gat_no', 'Gut / Gat number'],
@@ -1121,18 +1131,66 @@ export function initImportLayers(opts) {
   }
 
   function wireFeatureClick(layer, layerId, feature) {
-    if (isLayoutFeature(feature.properties || {})) return;
+    if (isKmlLayoutBoundary(feature.properties || {})) return;
     layer.on('click', (e) => {
       L.DomEvent.stopPropagation(e);
       const f = feature;
-      showAttrPanel(layerId, f);
       layer.unbindPopup();
       layer.bindPopup(popupHtml(f.properties || {}, layers.get(layerId), f)).openPopup(e.latlng);
       setTimeout(() => {
         const det = layer.getPopup()?.getElement()?.querySelector('[data-imp-det]');
-        if (det) det.onclick = () => showAttrPanel(layerId, f, true);
+        if (det) det.onclick = () => {
+          const record = layers.get(layerId);
+          const isKmlFeature = /\.(?:kml|kmz)$/i.test(String(f.properties?.source_file || ''));
+          if (record?.gdb || !isKmlFeature) showAttrPanel(layerId, f, true);
+          else showFeatureDetails(f);
+        };
       }, 0);
     });
+  }
+
+  function showFeatureDetails(feature) {
+    const p = feature.properties || {};
+    const fields = [
+      ['Status', p.status || 'pending'],
+      ['Gut / Gat number', p.gat_no],
+      ['Survey number', p.survey_no],
+      ['Proposal code', p.proposal_code],
+      ['Permit number', p.permit_no],
+      ['Permit date', p.permit_date],
+      ['Owner', p.owner_name],
+      ['Property ID', p.property_id],
+      ['Plot area', p.plot_area],
+      ['Built-up area', p.built_up_area],
+      ['Floors', p.floors],
+      ['Remarks', p.remarks],
+    ];
+    const pdfUrl = p.plan_file_url;
+    const title = p.name || p.Name || `Plot ${feature.id || ''}`.trim();
+    const modal = document.getElementById('imp-feature-details');
+    modal.innerHTML = `
+      <div class="imp-modal-box imp-detail-box">
+        <h3>${esc(title)}</h3>
+        <div class="imp-detail-grid">
+          ${fields.map(([label, value]) => `<div class="imp-detail-item${label === 'Status' ? ' imp-detail-status' : ''}"><b>${esc(label)}</b>${esc(value || '—')}</div>`).join('')}
+        </div>
+        <section class="imp-detail-pdf">
+          <h4>Attached PDF</h4>
+          ${pdfUrl
+            ? `<iframe src="${esc(pdfUrl)}" title="Attached plot document"></iframe><a href="${esc(pdfUrl)}" target="_blank" rel="noopener">Open PDF in a new tab</a>`
+            : '<p class="note">No PDF was attached to this plot during import.</p>'}
+        </section>
+        <div class="imp-actions"><button type="button" class="b" data-imp-details-close>Close</button></div>
+      </div>`;
+    modal.hidden = false;
+    const close = () => {
+      modal.hidden = true;
+      modal.innerHTML = '';
+    };
+    modal.onclick = (event) => {
+      if (event.target === modal ||
+        (event.target instanceof Element && event.target.closest('[data-imp-details-close]'))) close();
+    };
   }
 
   function showAttrPanel(layerId, feature, editAll) {
