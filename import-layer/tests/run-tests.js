@@ -17,6 +17,8 @@ import {
   hasKmlPolygonGeometry,
   hasSanctionedKmlLayout,
   applyKmlImportStatus,
+  kmlFeatureDisplayStatus,
+  kmlFeatureDisplayFields,
   isKmlLayoutBoundary,
   kmlGeometryIdentity,
   kmlPropertyValue,
@@ -218,8 +220,14 @@ test('sanctioned layout detection requires a sanctioned plot, not only a boundar
     properties: { name: 'Plot 1', status: 'sanctioned' },
     geometry: polygon,
   };
+  const approvedLayoutPlot = {
+    type: 'Feature',
+    properties: { name: 'Plot 2', layout_type: 'sanctioned', status: 'pending' },
+    geometry: polygon,
+  };
   assert.equal(hasSanctionedKmlLayout({ features: [boundary, road, pendingPlot] }), false);
   assert.equal(hasSanctionedKmlLayout({ features: [boundary, road, sanctionedPlot] }), true);
+  assert.equal(hasSanctionedKmlLayout({ features: [approvedLayoutPlot] }), true);
 });
 
 test('KML geometry identity ignores ring direction and starting vertex', () => {
@@ -256,6 +264,39 @@ test('one selected import status applies to each KML plot without dropping prope
   assert.equal(feature.properties.owner_name, 'Example Owner');
 });
 
+test('KML card status prefers the selected layout type over missing or stale feature status', () => {
+  assert.equal(
+    kmlFeatureDisplayStatus({ layout_type: 'sanctioned', status: 'pending' }),
+    'Tentative layout approved'
+  );
+  assert.equal(kmlFeatureDisplayStatus({ layout_type: 'sanctioned' }), 'Tentative layout approved');
+  assert.equal(kmlFeatureDisplayStatus({ status: 'pending' }, true), 'Tentative layout approved');
+  assert.equal(kmlFeatureDisplayStatus({}), 'pending');
+});
+
+test('KML card fields show populated canonical and original attributes only', () => {
+  const fields = kmlFeatureDisplayFields({
+    'GUT NUMBER': '58/2',
+    'Survey No': '91',
+    'Owner Name': 'Example Owner',
+    'Property ID': '',
+    'Approval Date': '2024-01-02',
+    'Review Note': 'Verified',
+    description: '<table>Long description</table>',
+    status: 'pending',
+    source_file: 'layout.kml',
+    styleUrl: '#__managed_style_07CD60B83543B41CEDDE',
+    kml_style: {},
+  });
+  assert.deepEqual(fields, [
+    { label: 'Gut / Gat number', value: '58/2' },
+    { label: 'Survey number', value: '91' },
+    { label: 'Permit date', value: '2024-01-02' },
+    { label: 'Owner', value: 'Example Owner' },
+    { label: 'Review Note', value: 'Verified' },
+  ]);
+});
+
 test('KML plot search matches gut, survey, proposal and village values', () => {
   const feature = {
     type: 'Feature',
@@ -274,17 +315,23 @@ test('KML plot search matches gut, survey, proposal and village values', () => {
   assert(!kmlFeatureMatchesSearch(feature, 'Paithan'));
 });
 
-test('KML re-import retains status, identifiers and PDF for exact geometry matches', () => {
+test('KML re-import applies the selected status and retains omitted values for exact geometry matches', () => {
   const updated = mergeKmlFeatureProperties(
     { status: 'pending', gat_no: '58/2', survey_no: '91', proposal_code: 'PR-204', plan_file_url: '/attached.pdf' },
     { status: 'sanctioned', gat_no: '', survey_no: '', proposal_code: '', plan_file_url: 'default.pdf' },
     'default.pdf'
   );
-  assert.equal(updated.status, 'pending');
+  assert.equal(updated.status, 'sanctioned');
   assert.equal(updated.gat_no, '58/2');
   assert.equal(updated.survey_no, '91');
   assert.equal(updated.proposal_code, 'PR-204');
   assert.equal(updated.plan_file_url, '/attached.pdf');
+
+  const withoutStatus = mergeKmlFeatureProperties(
+    { status: 'pending' },
+    {}
+  );
+  assert.equal(withoutStatus.status, 'pending');
 });
 
 test('proposal code becomes a stable layout replacement key', () => {

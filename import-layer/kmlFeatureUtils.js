@@ -38,9 +38,10 @@ export function hasKmlPolygonGeometry(geometry) {
 export function hasSanctionedKmlLayout(featureCollection) {
   return (featureCollection?.features || []).some((feature) => {
     const properties = feature.properties || {};
+    const status = String(properties.layout_type || properties.status || '').trim().toLowerCase();
     return hasKmlPolygonGeometry(feature.geometry) &&
       !isKmlLayoutBoundary(properties) &&
-      String(properties.status || '').trim().toLowerCase() === 'sanctioned';
+      status === 'sanctioned';
   });
 }
 
@@ -60,6 +61,16 @@ export function applyKmlImportStatus(feature, status) {
   };
 }
 
+/**
+ * Prefer the selected layout type when displaying status for KML features.
+ * @param {Record<string, unknown>} props
+ */
+export function kmlFeatureDisplayStatus(props = {}, approvedLayout = false) {
+  if (approvedLayout) return 'Tentative layout approved';
+  const status = String(props.layout_type || props.status || 'pending');
+  return status === 'sanctioned' ? 'Tentative layout approved' : status;
+}
+
 const KML_PROPERTY_ALIASES = {
   gat_no: ['gat_number', 'gut_no', 'gut_number', 'gat', 'gut', 'cts_no', 'cts_number'],
   survey_no: ['survey_number', 'survey'],
@@ -74,6 +85,45 @@ const KML_PROPERTY_ALIASES = {
   remarks: ['remark', 'description', 'details', 'notes'],
 };
 
+const KML_DISPLAY_FIELDS = [
+  ['gat_no', 'Gut / Gat number'],
+  ['survey_no', 'Survey number'],
+  ['proposal_code', 'Proposal code'],
+  ['permit_no', 'Permit number'],
+  ['permit_date', 'Permit date'],
+  ['owner_name', 'Owner'],
+  ['property_id', 'Property ID'],
+  ['plot_area', 'Plot area'],
+  ['built_up_area', 'Built-up area'],
+  ['floors', 'Floors'],
+  ['remarks', 'Remarks'],
+];
+
+const KML_HIDDEN_DISPLAY_PROPERTIES = new Set([
+  'description',
+  'fill',
+  'fill_opacity',
+  'icon',
+  'icon_offset',
+  'icon_offset_units',
+  'kml_folder_name',
+  'kml_folder_path',
+  'kml_style',
+  'layout_type',
+  'name',
+  'plan_file_url',
+  'source_file',
+  'status',
+  'status_color_override',
+  'styleurl',
+  'stroke',
+  'stroke_opacity',
+  'stroke_width',
+  'style_url',
+  'updated_at',
+  'updated_by',
+]);
+
 function normalizeKmlPropertyName(value) {
   return String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 }
@@ -84,16 +134,63 @@ function normalizeKmlPropertyName(value) {
  * @param {string} key
  */
 export function kmlPropertyValue(properties = {}, key) {
+  return findKmlPropertyEntry(properties, key)?.[1] ?? '';
+}
+
+function findKmlPropertyEntry(properties, key) {
   const canonicalKey = normalizeKmlPropertyName(key);
   const directEntry = Object.entries(properties).find(([name]) =>
     normalizeKmlPropertyName(name) === canonicalKey
   );
-  if (directEntry && directEntry[1] != null && String(directEntry[1]).trim()) return directEntry[1];
+  if (directEntry && directEntry[1] != null && String(directEntry[1]).trim()) return directEntry;
   const aliases = new Set((KML_PROPERTY_ALIASES[canonicalKey] || []).map(normalizeKmlPropertyName));
-  const aliasEntry = Object.entries(properties).find(([name]) =>
+  return Object.entries(properties).find(([name]) =>
     aliases.has(normalizeKmlPropertyName(name))
   );
-  return aliasEntry?.[1] ?? '';
+}
+
+/**
+ * Return populated KML attributes using familiar labels plus original fields.
+ * @param {Record<string, unknown>} properties
+ */
+export function kmlFeatureDisplayFields(properties = {}) {
+  const displayedNames = new Set();
+  const fields = [];
+  KML_DISPLAY_FIELDS.forEach(([key, label]) => {
+    displayedNames.add(normalizeKmlPropertyName(key));
+    (KML_PROPERTY_ALIASES[key] || []).forEach((alias) =>
+      displayedNames.add(normalizeKmlPropertyName(alias))
+    );
+    const entry = findKmlPropertyEntry(properties, key);
+    if (key === 'remarks' && (
+      normalizeKmlPropertyName(entry?.[0]) === 'description' ||
+      entry?.[1] === properties.description ||
+      entry?.[1] === properties.Description
+    )) return;
+    const value = entry?.[1];
+    if (value != null && String(value).trim()) {
+      fields.push({ label, value: displayKmlValue(value) });
+    }
+  });
+
+  Object.entries(properties).forEach(([name, value]) => {
+    const normalizedName = normalizeKmlPropertyName(name);
+    if (displayedNames.has(normalizedName) ||
+        KML_HIDDEN_DISPLAY_PROPERTIES.has(normalizedName) ||
+        value == null) return;
+    const text = displayKmlValue(value);
+    if (!text.trim() || text === '{}' || text === '[]') return;
+    const label = name
+      .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+      .replace(/[_-]+/g, ' ')
+      .replace(/\b\w/g, (letter) => letter.toUpperCase());
+    fields.push({ label, value: text });
+  });
+  return fields;
+}
+
+function displayKmlValue(value) {
+  return typeof value === 'object' ? JSON.stringify(value) : String(value);
 }
 
 /**
@@ -224,10 +321,9 @@ export function mergeKmlFeatureProperties(previous = {}, incoming = {}, defaultP
   retainedFields.forEach((key) => {
     const newValue = incoming[key];
     const preserveDefaultPdf = key === 'plan_file_url' && newValue === defaultPdfUrl;
-    const preserveSavedStatus = key === 'status' && previous[key];
     const preserveMissingValue =
       (newValue == null || String(newValue).trim() === '' || preserveDefaultPdf) && previous[key];
-    if (preserveSavedStatus || preserveMissingValue) {
+    if (preserveMissingValue) {
       merged[key] = previous[key];
     }
   });

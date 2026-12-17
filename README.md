@@ -2,7 +2,23 @@
 
 Single-page **Leaflet** map for **311 villages** in the CSMRDA jurisdiction (Maharashtra). Primary file: **`CSMRDA Village GIS Portal (Demo).html`**.
 
-**Run with HTTP** (e.g. VS Code Live Server) so `fetch()` can load GeoJSON/KML beside the HTML. Hard-refresh (`Ctrl+F5`) after data or script changes.
+## Run locally for a presentation (Windows)
+
+1. Open this folder in VS Code and start **Live Server** on `CSMRDA Village GIS Portal (Demo).html`. Use the HTTP URL it opens (not `file://`) so the portal can fetch its GeoJSON/KML files.
+2. In a second VS Code terminal, start the import API:
+
+   ```powershell
+   cd import-layer\server
+   npm start
+   ```
+
+   Confirm it responds at `http://127.0.0.1:3927/api/health`. Keep this terminal running while presenting; it provides login and shared, server-backed persistence for imported layouts.
+3. In the portal, click **Login**, sign in as `admin` with `Admin@123`, and select **Sawangi** from the village list. Open **Layers → Plan → Sanctioned layouts** to show the two demo sanctioned-layout polygons.
+4. To import a layout, use **Account → Import layout**. Imported layouts are saved by the API in `import-layer\server\data\layers.json` and are reloaded when the portal is opened again from the same Live Server origin. Do not delete the server data folder. Browser-only fallback storage is tied to that browser profile and is not shared with another device.
+
+The local admin account is already provisioned in this workspace. A fresh checkout will need an administrator account created interactively from `import-layer\server` with `npm run user:add -- admin admin`; the setup command requires a password of at least 12 characters. Do not commit `server\data\users.json` or `server\data\layers.json`. The presentation credentials are for this local demo only; use a different password for any shared deployment.
+
+If frontend files or demo data change, hard-refresh the page (`Ctrl+F5`).
 
 ---
 
@@ -23,7 +39,7 @@ Single-page **Leaflet** map for **311 villages** in the CSMRDA jurisdiction (Mah
 
 ## Tisgaon · Chhatrapati Sambhajinagar — layer architecture
 
-This is the only village with full **Layers** tab toggles and traced overlay support.
+Tisgaon has the traced overlay and the full set of demo layer toggles. Sawangi has a separate demo layout pack described below.
 
 ### 1. AMRUT KML (boundary superimpose)
 
@@ -80,6 +96,12 @@ Grouped in the **Layers** tab (Transport, Water, Health, etc.). All default **of
 5. `rebuildTgDemoMap()` — applies hybrid merge + symbolized draw
 
 If traced GeoJSON fails to load, check the browser console for `[Tisgaon CSN] tisgaon_traced_layers.geojson not loaded`.
+
+## Sawangi — sanctioned layout demo
+
+- Selecting Sawangi loads `sawangi_demo_layers.geojson` and enables the same **Layers → Plan** group.
+- **Sanctioned layouts** filters that pack by `layout_type: "sanctioned"`; the two green polygons are illustrative demo layouts, not an official approval record.
+- This toggle is separate from **Imported layouts → Sanctioned layouts**, which filters imported KML layouts. Imported layouts persist through the local API (or in the current browser profile when using its local fallback).
 
 ---
 

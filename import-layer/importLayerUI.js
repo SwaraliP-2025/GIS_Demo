@@ -19,13 +19,15 @@ import {
   hasKmlPolygonGeometry,
   hasSanctionedKmlLayout,
   applyKmlImportStatus,
+  kmlFeatureDisplayStatus,
+  kmlFeatureDisplayFields,
   isKmlLayoutBoundary,
   kmlGeometryIdentity,
   kmlPropertyValue,
   kmlFeatureMatchesSearch,
   mergeKmlFeatureProperties,
   normalizeLayoutKey,
-} from './kmlFeatureUtils.js';
+} from './kmlFeatureUtils.js?v=20261216-8';
 import {
   DEFAULT_EPSG_SUGGEST,
   PLAN_PDF_URL,
@@ -61,11 +63,6 @@ import {
 export function initImportLayers(opts) {
   const { map, getBoundary, onLegendChange } = opts;
   let userId = getUserId();
-  const layers = new Map();
-  let filters = { status: '', gat_no: '' };
-  let sanctionedLayoutsOnly = false;
-  let pendingShpBuffer = null;
-  let pendingGdbSession = null;
 
   if (!map.getPane('importPane')) {
     map.createPane('importPane');
@@ -154,17 +151,13 @@ export function initImportLayers(opts) {
 
   function kmlFeatureDetailsHtml(props) {
     const name = String(props.name || props.Name || '').trim();
-    const description = sanitizeKmlDescription(props.description);
-    if (!description) {
-      return name
-        ? `<div class="imp-kml-feature-details"><b>${esc(name)}</b></div>`
-        : '';
-    }
+    const description = sanitizeKmlDescription(props.description || props.Description);
     const folder = String(props.kml_folder_path || props.kml_folder_name || '').trim();
+    if (!name && !folder && !description) return '';
     return `<section class="imp-kml-feature-details">
       ${name ? `<b>${esc(name)}</b>` : ''}
       ${folder ? `<div class="imp-kml-folder">Folder: ${esc(folder)}</div>` : ''}
-      <div class="imp-kml-description">${description}</div>
+      ${description ? `<details open><summary>KML description</summary><div class="imp-kml-description">${description}</div></details>` : ''}
     </section>`;
   }
 
@@ -210,14 +203,14 @@ export function initImportLayers(opts) {
       <div class="imp-panel" id="imp-panel" hidden>
         <header class="imp-panel-hd"><b>Import layers</b><button type="button" class="g imp-close" id="imp-close">✕</button></header>
         <div class="imp-drop" id="imp-drop">Drop a file or <label class="imp-browse">browse<input type="file" id="imp-file" accept=".geojson,.json,.kml,.kmz,.zip,.dxf,.shp" hidden></label><br><label class="imp-browse">select a .gdb folder<input type="file" id="imp-gdb-folder" webkitdirectory directory multiple hidden></label></div>
-        <label class="imp-pdf-input">Attach a PDF for KML plots (optional)
+        <label class="imp-pdf-input">Attach supporting PDF (optional)
           <input type="file" id="imp-kml-pdf" accept="application/pdf,.pdf">
         </label>
         <section class="imp-kml-review" id="imp-kml-review" aria-live="polite">
-          <h4>KML plot status, details &amp; PDF</h4>
-          <p class="note">Choose a KML/KMZ file above. Its plot fields will appear here; save them before the plots are added to the map.</p>
+          <h4>KML layout review</h4>
+          <p class="note">Select a KML or KMZ file to review its layout information.</p>
         </section>
-        <p class="note imp-note">GeoJSON, KML, KMZ, shapefile (.zip), DXF or File Geodatabase (.gdb / ZIP). File Geodatabase import requires the local GDAL import API.</p>
+        <p class="note imp-note">Supported formats: GeoJSON, KML/KMZ, Shapefile ZIP, DXF and File Geodatabase.</p>
         <p class="note imp-progress" id="imp-progress" role="status" hidden></p>
         <details class="imp-image-tools">
           <summary>Import stitched image &amp; trace buildings</summary>
@@ -246,7 +239,6 @@ export function initImportLayers(opts) {
         </details>
         <div class="imp-filters fld"><label>Filter status <select id="imp-f-status"><option value="">All</option><option value="pending">Pending</option><option value="sanctioned">Sanctioned</option><option value="gunthewari">Gunthewari</option><option value="unauthorised">Unauthorised</option></select></label>
         <label style="margin-top:6px">Filter gat no. <input type="text" id="imp-f-gat" placeholder="e.g. 58/2"></label></div>
-        <div id="imp-layout-layer-toggle"></div>
         <div id="imp-layer-list" class="imp-layer-list"></div>
         <div id="imp-legend" class="imp-legend"></div>
         <h4 class="imp-h4">Attributes (selected layer)</h4>
@@ -309,10 +301,8 @@ export function initImportLayers(opts) {
       closePortalAuthDialog();
       openImportPanel();
     };
-    // Use event delegation on the root to handle sanctioned layouts checkbox
-    document.addEventListener('change', (event) => {
-      if (!event.target.matches('#imp-sanctioned-layouts')) return;
-      sanctionedLayoutsOnly = event.target.checked;
+    document.addEventListener('csmrda-approved-layouts-change', (event) => {
+      sanctionedLayoutsOnly = !!event.detail?.checked;
       redrawAll();
     });
     document.getElementById('portal-auth-close').onclick = closePortalAuthDialog;
@@ -416,9 +406,6 @@ export function initImportLayers(opts) {
       .imp-image-picks{display:flex;flex-wrap:wrap;gap:6px}
       .imp-image-opacity input{display:block;width:100%}
       .imp-image-status{min-height:1.4em}
-      #imp-layout-layer-toggle{margin:8px 0;padding-bottom:8px;border-bottom:1px dashed var(--line)}
-      #imp-layout-layer-toggle[hidden]{display:none!important}
-      #imp-layout-layer-toggle .imp-layout-layer-note{margin:2px 4px 8px;font-size:11px;line-height:1.4}
       .imp-image-body .imp-actions{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
       .imp-image-body button:disabled{opacity:.5;cursor:not-allowed}
       .imp-gdb-rows{max-height:42vh;overflow:auto;border:1px solid var(--line,#d5d9d4);border-radius:5px;margin:10px 0}
@@ -1255,12 +1242,6 @@ export function initImportLayers(opts) {
             }) || {},
         }))
       : [];
-    const hasSavedPdf = plotFeatures.length > 0 && plotFeatures.every(({ saved }) =>
-      !!saved.plan_file_url && saved.plan_file_url !== PLAN_PDF_URL
-    );
-    const hasAnySavedPdf = plotFeatures.some(({ saved }) =>
-      !!saved.plan_file_url && saved.plan_file_url !== PLAN_PDF_URL
-    );
     const kmlFields = [
       ['permit_no', 'Permit number'],
       ['owner_name', 'Owner'],
@@ -1275,12 +1256,6 @@ export function initImportLayers(opts) {
       ['survey_no', 'Survey number'],
       ['proposal_code', 'Proposal code'],
     ];
-    const statusOptions = [
-      ['pending', 'Pending'],
-      ['sanctioned', 'Sanctioned'],
-      ['gunthewari', 'Gunthewari'],
-      ['unauthorised', 'Unauthorised'],
-    ];
     const sharedKmlFieldValue = (key) => {
       const values = plotFeatures.map(({ feature, saved }) => {
         const savedValue = kmlPropertyValue(saved, key);
@@ -1291,42 +1266,41 @@ export function initImportLayers(opts) {
       const uniqueValues = [...new Set(values)];
       return uniqueValues.length === 1 ? uniqueValues[0] : '';
     };
+    const kmlFieldValue = (properties, key) => {
+      const value = kmlPropertyValue(properties, key);
+      return key === 'remarks' && (value === properties.description || value === properties.Description)
+        ? ''
+        : value;
+    };
     const missingKmlFieldCount = (key) => plotFeatures.filter(({ feature, saved }) =>
       !String(kmlPropertyValue(saved, key) || kmlPropertyValue(feature.properties || {}, key) || '').trim()
     ).length;
 
     el.innerHTML = `
       ${isKml ? '<div class="imp-kml-card">' : '<div class="imp-modal-box">'}
-        <h3>${isKml ? 'Review KML plots before importing' : 'Confirm import'}</h3>
+        <h3>${isKml ? 'Review KML layout' : 'Confirm import'}</h3>
         <p><b>${esc(filename)}</b></p>
-        <ul class="imp-sum-list">
+        ${!isKml ? `<ul class="imp-sum-list">
           <li>Features: ${sum.featureCount}</li>
           <li>Geometry: ${esc(types)}</li>
           <li>Bbox (lon/lat): ${bb}</li>
           <li>Attributes: ${esc(attrs)}${sum.attributeColumns.length > 12 ? '…' : ''}</li>
-        </ul>
+        </ul>` : ''}
         ${isKml ? `
-          <p>Select one status for this KML import. It will be applied consistently to all plots. Values present in the KML are prefilled per plot; enter a shared Gut / Gat, survey number, or proposal code only when plots are missing that value. The original KML geometry and other KML details are preserved.</p>
-          <p>The PDF attachment field above is optional. ${hasSavedPdf ? 'The existing PDF remains attached if you do not choose a replacement.' : 'If attached, the PDF will be saved with these plots.'}</p>
+          <p>Select the layout type. Available KML attributes are displayed below.</p>
           <p class="imp-kml-error" role="alert" hidden></p>
-          ${plotFeatures.length ? `<label class="imp-kml-status">Status for all plots
-            <select data-kml-import-status required>
-              <option value="">Select status</option>
-              ${statusOptions.map(([value, label]) => `<option value="${value}">${label}</option>`).join('')}
-            </select>
-          </label>` : ''}
-          ${plotFeatures.length ? `<label class="imp-kml-status">Layout type (for layout layer)
+          ${plotFeatures.length ? `<label class="imp-kml-status">Layout type
             <select data-kml-layout-type>
               <option value="pending">Pending layout</option>
-              <option value="sanctioned">Sanctioned layout</option>
+              <option value="sanctioned">Tentative layout approved</option>
             </select>
           </label>` : ''}
-          ${plotFeatures.length ? `<div class="imp-plot-fields imp-kml-shared-fields">
-            ${requiredKmlFields.map(([key, label]) => {
-              const isMissing = missingKmlFieldCount(key) > 0;
-              return `<label>${label}${isMissing ? ' *' : ''}<input type="text" data-kml-shared-key="${key}" value="${esc(sharedKmlFieldValue(key))}" ${isMissing ? 'required' : ''}></label>`;
-            }).join('')}
-          </div>` : '<p class="note">No polygon plots found to edit.</p>'}
+          ${requiredKmlFields.some(([key]) => missingKmlFieldCount(key) > 0) ? `<div class="imp-plot-fields imp-kml-shared-fields">
+            ${requiredKmlFields.filter(([key]) => missingKmlFieldCount(key) > 0).map(([key, label]) =>
+              `<label>${label} *<input type="text" data-kml-shared-key="${key}" value="${esc(sharedKmlFieldValue(key))}" required></label>`
+            ).join('')}
+          </div>` : ''}
+          ${!plotFeatures.length ? '<p class="note">No polygon plots found to edit.</p>' : ''}
           <div class="imp-plot-rows">
             ${plotFeatures.length ? plotFeatures.map(({ feature, index, saved }) => {
               const props = feature.properties || {};
@@ -1335,24 +1309,17 @@ export function initImportLayers(opts) {
                 <summary>${esc(title)}</summary>
                 <div class="imp-plot-fields">
                   ${kmlFields.map(([key, label]) => {
-                    const savedValue = saved[key];
+                    const savedValue = kmlFieldValue(saved, key);
                     const value = savedValue != null && String(savedValue).trim() !== ''
-                      ? savedValue : kmlPropertyValue(props, key);
-                    if (key === 'status') {
-                      const selectedStatus = statusOptions.some(([status]) =>
-                        status === String(value || '').trim().toLowerCase()
-                      ) ? String(value || '').trim().toLowerCase() : 'pending';
-                      return `<label>${label}<select data-kml-index="${index}" data-kml-key="${key}">
-                        ${statusOptions.map(([v, text]) => `<option value="${v}" ${selectedStatus === v ? 'selected' : ''}>${text}</option>`).join('')}
-                      </select></label>`;
-                    }
+                      ? savedValue : kmlFieldValue(props, key);
+                    if (value == null || !String(value).trim()) return '';
                     return `<label>${label}<input type="text" data-kml-index="${index}" data-kml-key="${key}" value="${esc(value)}"></label>`;
                   }).join('')}
                 </div>
               </details>`;
             }).join('') : '<p class="note">No polygon plots found to edit.</p>'}
           </div>` : ''}
-        ${outCheck.outside ? `<p class="imp-warn">⚠ ${esc(outCheck.message)}</p>` : ''}
+        ${!isKml && outCheck.outside ? `<p class="imp-warn">⚠ ${esc(outCheck.message)}</p>` : ''}
         ${!sum.wgs84Likely ? `<p class="imp-warn">⚠ Coordinates may not be WGS84 — check before confirming.</p>` : ''}
         <div class="imp-actions">
           <button type="button" class="g" id="imp-prev-cancel">Cancel</button>
@@ -1362,7 +1329,7 @@ export function initImportLayers(opts) {
 
     document.getElementById('imp-prev-cancel').onclick = () => {
       if (isKml) {
-        el.innerHTML = '<h4>KML plot status, details &amp; PDF</h4><p class="note">Choose a KML/KMZ file above. Its plot fields will appear here; save them before the plots are added to the map.</p>';
+        el.innerHTML = '<h4>KML layout review</h4><p class="note">Select a KML or KMZ file to review its layout information.</p>';
       } else {
         el.hidden = true;
       }
@@ -1371,7 +1338,6 @@ export function initImportLayers(opts) {
       if (!ensureWriteAccess()) return;
       const addButton = document.getElementById('imp-prev-ok');
       let uploadedPdfName = '';
-      let uploadedPdfLocation = '';
       let importCompleted = false;
       addButton.disabled = true;
       try {
@@ -1388,11 +1354,13 @@ export function initImportLayers(opts) {
           el.querySelectorAll('[data-kml-shared-key]').forEach((input) => {
             sharedValues[input.dataset.kmlSharedKey] = input.value.trim();
           });
-          const importStatus = el.querySelector('[data-kml-import-status]')?.value || '';
-          if (plotFeatures.length && !importStatus) {
-            throw new Error('Select one status to apply to all plots in this KML.');
-          }
           const layoutType = el.querySelector('[data-kml-layout-type]')?.value || 'pending';
+          enriched.features.forEach((feature) => {
+            feature.properties = {
+              ...(feature.properties || {}),
+              layout_type: layoutType,
+            };
+          });
           edits.forEach((values, index) => {
             const feature = enriched.features[index];
             feature.properties = {
@@ -1415,7 +1383,6 @@ export function initImportLayers(opts) {
             });
             if (missing.length) plotsMissingRequiredFields.push({ index, missing });
             enriched.features[index] = applyKmlImportStatus(feature, layoutType);
-            enriched.features[index].properties.layout_type = layoutType;
           });
           if (plotsMissingRequiredFields.length) {
             const missingCount = plotsMissingRequiredFields.length;
@@ -1442,38 +1409,29 @@ export function initImportLayers(opts) {
             if (pdf.type !== 'application/pdf' && !/\.pdf$/i.test(pdf.name)) {
               throw new Error('Choose a PDF document.');
             }
-            setImportProgress(`Uploading PDF: ${pdf.name}`);
+            setImportProgress(`Attaching PDF: ${pdf.name}`);
             const pdfUrl = await uploadPlanPdf(pdf);
             uploadedPdfName = pdf.name;
-            uploadedPdfLocation = pdfUrl.startsWith('local-pdf:')
-              ? 'Saved in this browser profile'
-              : 'Uploaded to the GIS server';
             enriched.features.forEach((feature) => {
               if (!isKmlLayoutBoundary(feature.properties || {})) feature.properties.plan_file_url = pdfUrl;
             });
           }
         }
-        if (isKml) setImportProgress('Saving the KML layout and rendering it on the map…');
+        if (isKml) setImportProgress('Adding the KML layout to the map…');
         if (isKml) await addKmlLayer(filename.replace(/\.[^.]+$/, ''), enriched, filename);
         else await addLayer(filename.replace(/\.[^.]+$/, ''), enriched, filename);
         importCompleted = true;
         setImportProgress('');
         if (isKml) {
-          el.innerHTML = `<h4>KML plots saved</h4><p class="note">${plotFeatures.length} plot(s) and their details are now on the map.</p>`;
-          const pdfResult = uploadedPdfName
-            ? `PDF attached: ${uploadedPdfName} (${uploadedPdfLocation}).`
-            : hasAnySavedPdf
-              ? 'No new PDF selected; existing PDFs were retained for plots whose geometries matched.'
-              : 'No PDF selected; the layout was saved without a new PDF attachment.';
+          el.innerHTML = `<h4>KML layout imported</h4><p class="note">${plotFeatures.length} plot records have been added to the map.</p>`;
           showImportResult({
             success: true,
-            title: 'KML import completed',
-            message: 'The layout was saved successfully and rendered on the map.',
+            title: 'KML layout imported',
+            message: 'The layout and available plot information are now available on the map.',
             details: [
-              `KML file: ${filename}`,
-              `Features: ${enriched.features.length}`,
-              `Plots: ${plotFeatures.length}`,
-              pdfResult,
+              `File: ${filename}`,
+              `Plot records: ${plotFeatures.length}`,
+              ...(uploadedPdfName ? [`Supporting PDF: ${uploadedPdfName}`] : []),
             ],
           });
           const pdfInput = document.getElementById('imp-kml-pdf');
@@ -1498,14 +1456,14 @@ export function initImportLayers(opts) {
         if (isKml) {
           const details = [];
           if (uploadedPdfName) {
-            details.push(`PDF uploaded: ${uploadedPdfName} (${uploadedPdfLocation}).`);
+            details.push(`Supporting PDF received: ${uploadedPdfName}.`);
             if (!importCompleted) {
-              details.push('KML save/render did not complete; verify the map and layer list before retrying.');
+              details.push('The layout could not be added. Please correct any reported issues and try again.');
             }
           } else if (document.getElementById('imp-kml-pdf')?.files?.length) {
-            details.push('PDF attachment did not complete successfully.');
+            details.push('The supporting PDF could not be attached.');
           } else {
-            details.push('No new PDF was uploaded.');
+            details.push('No supporting PDF was attached.');
           }
           showImportResult({
             success: false,
@@ -1567,15 +1525,24 @@ export function initImportLayers(opts) {
         .join('');
       return `<div class="imp-popup"><b>${esc(rec.name)}</b><div>Feature ID: ${esc(feature.id)}</div>${entries}<button type="button" class="g imp-view-det" data-imp-det="1">View all attributes</button></div>`;
     }
-    const st = props.status || 'pending';
-    const col = styleForStatus(st).color;
+    const isKml = /\.(?:kml|kmz)$/i.test(String(props.source_file || ''));
+    const approvedLayout = isKml && hasSanctionedLayout(rec);
+    const statusKey = String(approvedLayout ? 'sanctioned' : isKml ? props.layout_type || props.status || 'pending' : props.status || 'pending');
+    const statusLabel = isKml ? kmlFeatureDisplayStatus(props, approvedLayout) : statusKey;
+    const col = styleForStatus(statusKey).color;
+    const attributes = isKml
+      ? kmlFeatureDisplayFields(props)
+        .map(({ label, value }) => `<div><b>${esc(label)}:</b> ${esc(value)}</div>`)
+        .join('')
+      : `
+        <div>Gut / Gat no.: ${esc(props.gat_no || '—')} · Survey no.: ${esc(props.survey_no || '—')}</div>
+        <div>Proposal: ${esc(props.proposal_code || '—')} · Permit: ${esc(props.permit_no || '—')}</div>
+        <div>Owner: ${esc(props.owner_name || '—')}</div>
+        <div>Plot / built-up: ${esc(props.plot_area || '—')} / ${esc(props.built_up_area || '—')}</div>`;
     return `<div class="imp-popup">
-      <span class="imp-badge" style="background:${col}">${esc(st)}</span>
-      <div>Gut / Gat no.: ${esc(props.gat_no || '—')} · Survey no.: ${esc(props.survey_no || '—')}</div>
-      <div>Proposal: ${esc(props.proposal_code || '—')} · Permit: ${esc(props.permit_no || '—')}</div>
-      <div>Owner: ${esc(props.owner_name || '—')}</div>
-      <div>Plot / built-up: ${esc(props.plot_area || '—')} / ${esc(props.built_up_area || '—')}</div>
-      ${/\.(?:kml|kmz)$/i.test(String(props.source_file || '')) ? kmlFeatureDetailsHtml(props) : ''}
+      <span class="imp-badge" style="background:${col}">${esc(statusLabel)}</span>
+      ${attributes}
+      ${isKml ? kmlFeatureDetailsHtml(props) : ''}
       <button type="button" class="g imp-view-det" data-imp-det="1">View details</button>
     </div>`;
   }
@@ -1744,35 +1711,29 @@ export function initImportLayers(opts) {
 
   async function showFeatureDetails(feature, layerId) {
     const p = feature.properties || {};
+    const rec = layers.get(layerId);
     const fields = [
-      ['Status', p.status || 'pending'],
-      ['Gut / Gat number', p.gat_no],
-      ['Survey number', p.survey_no],
-      ['Proposal code', p.proposal_code],
-      ['Permit number', p.permit_no],
-      ['Permit date', p.permit_date],
-      ['Owner', p.owner_name],
-      ['Property ID', p.property_id],
-      ['Plot area', p.plot_area],
-      ['Built-up area', p.built_up_area],
-      ['Floors', p.floors],
-      ['Remarks', p.remarks],
+      { label: 'Status', value: kmlFeatureDisplayStatus(p, hasSanctionedLayout(rec)) },
+      ...kmlFeatureDisplayFields(p),
     ];
     const pdfUrl = p.plan_file_url;
+    const folder = String(p.kml_folder_path || p.kml_folder_name || '').trim();
+    const description = sanitizeKmlDescription(p.description || p.Description);
     const title = p.name || p.Name || `Plot ${feature.id || ''}`.trim();
     const modal = document.getElementById('imp-feature-details');
     modal.innerHTML = `
       <div class="imp-modal-box imp-detail-box">
         <h3>${esc(title)}</h3>
         <div class="imp-detail-grid">
-          ${fields.map(([label, value]) => `<div class="imp-detail-item${label === 'Status' ? ' imp-detail-status' : ''}"><b>${esc(label)}</b>${esc(value || '—')}</div>`).join('')}
+          ${fields.map(({ label, value }) => `<div class="imp-detail-item${label === 'Status' ? ' imp-detail-status' : ''}"><b>${esc(label)}</b>${esc(value)}</div>`).join('')}
         </div>
-        <section class="imp-detail-pdf">
+        ${folder ? `<div class="imp-detail-item"><b>Folder</b>${esc(folder)}</div>` : ''}
+        ${description ? `<section class="imp-detail-pdf"><h4>KML description</h4>${description}</section>` : ''}
+        ${pdfUrl ? `<section class="imp-detail-pdf">
           <h4>Attached PDF</h4>
-          ${pdfUrl
-            ? '<iframe data-imp-pdf-frame title="Attached plot document"></iframe><a data-imp-pdf-link target="_blank" rel="noopener">Open PDF in a new tab</a>'
-            : '<p class="note">No PDF was attached to this plot during import.</p>'}
-        </section>
+          <iframe data-imp-pdf-frame title="Attached plot document"></iframe>
+          <a data-imp-pdf-link target="_blank" rel="noopener">Open PDF in a new tab</a>
+        </section>` : ''}
         <div class="imp-actions">
           ${layerId && canWrite() ? '<button type="button" class="g" data-imp-details-edit>Edit fields</button>' : ''}
           <button type="button" class="b" data-imp-details-close>Close</button>
@@ -2097,7 +2058,9 @@ export function initImportLayers(opts) {
       document.getElementById('imp-f-status').value = '';
       document.getElementById('imp-f-gat').value = '';
       sanctionedLayoutsOnly = false;
-      renderImportedLayoutLayerControl();
+      document.dispatchEvent(new CustomEvent('csmrda-approved-layouts-state', {
+        detail: { checked: false },
+      }));
       redrawAll();
     }
 
@@ -2212,7 +2175,6 @@ export function initImportLayers(opts) {
   }
 
   function renderLayerList() {
-    renderImportedLayoutLayerControl();
     const host = document.getElementById('imp-layer-list');
     if (!host) return;
     if (!layers.size) {
@@ -2271,28 +2233,6 @@ export function initImportLayers(opts) {
     });
   }
 
-  function renderImportedLayoutLayerControl() {
-    const host = document.getElementById('imp-layout-layer-toggle');
-    if (!host) return;
-    const records = [...layers.values()].filter(isImportedKmlRecord);
-    if (!records.length) {
-      host.hidden = true;
-      host.innerHTML = '';
-      return;
-    }
-    const sanctionedCount = records.filter(hasSanctionedLayout).length;
-    host.hidden = false;
-    host.innerHTML = `
-      <div class="tg-panel-hd">Imported layouts</div>
-      <label class="tg-chk">
-        <input id="imp-sanctioned-layouts" type="checkbox" ${sanctionedLayoutsOnly ? 'checked' : ''} ${sanctionedCount ? '' : 'disabled'}>
-        <span>Sanctioned layouts</span><b>[${sanctionedCount}]</b>
-      </label>
-      <p class="note imp-layout-layer-note">${sanctionedCount
-        ? 'Select to show the full KML layer for each layout with sanctioned plots.'
-        : 'No imported KML layouts have sanctioned plots.'}</p>`;
-  }
-
   function updateGdbStyle(input, persist = false) {
     if (!ensureWriteAccess()) return;
     const id = input.dataset.impColor || input.dataset.impWeight || input.dataset.impFill;
@@ -2314,26 +2254,11 @@ export function initImportLayers(opts) {
     if (!el) return;
     el.innerHTML = `
       <p class="imp-legend-h">Import status</p>
-      <div><s style="background:#27ae60"></s> Sanctioned</div>
+      <div><s style="background:#27ae60"></s> Tentative layout approved</div>
       <div><s style="background:#f1c40f"></s> Gunthewari</div>
       <div><s style="background:#e74c3c"></s> Unauthorised</div>
       <div><s style="background:#95a5a6"></s> Pending</div>`;
-    const lg = document.getElementById('lg');
-    if (lg) {
-      let block = lg.querySelector('.imp-lg-extra');
-      if (layers.size) {
-        if (!block) {
-          block = document.createElement('div');
-          block.className = 'imp-lg-extra';
-          lg.appendChild(block);
-        }
-        block.innerHTML =
-          '<p class="note" style="margin:6px 0 2px;font-weight:700">Imported</p>' +
-          [...layers.values()].map((r) => `<div>${r.gdb ? `<s style="background:${esc(r.style.color)}"></s> ` : ''}${esc(r.name)}</div>`).join('');
-      } else if (block) {
-        block.remove();
-      }
-    }
+    document.getElementById('lg')?.querySelector('.imp-lg-extra')?.remove();
   }
 
   async function loadPersistedLayers() {
@@ -2366,9 +2291,11 @@ export function initImportLayers(opts) {
 }
 
 export function setSanctionedLayoutsCheckbox(value) {
-  const cb = document.getElementById('imp-sanctioned-layouts');
-  if (cb) {
-    cb.checked = value;
-    cb.dispatchEvent(new Event('change', { bubbles: true }));
-  }
+  const checked = !!value;
+  document.dispatchEvent(new CustomEvent('csmrda-approved-layouts-state', {
+    detail: { checked },
+  }));
+  document.dispatchEvent(new CustomEvent('csmrda-approved-layouts-change', {
+    detail: { checked },
+  }));
 }
