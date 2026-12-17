@@ -38,7 +38,7 @@ All plots in a KML import must use the same proposal code. The normalized propos
 
 ### KML Placemark details
 
-KML imports retain each Placemark's name, description, ExtendedData, and nested folder path in the saved GeoJSON. The map popup displays the clicked feature's own name, folder, and sanitized description below the existing plot fields. If features overlap, polygon clicks prefer the smallest containing feature; imported KML lines use an expanded click tolerance without changing their visible style. Existing status controls and the View details/PDF flow are unchanged.
+KML imports retain each Placemark's name, description, ExtendedData, and nested folder path in the saved GeoJSON. The map popup and View details dialog show the clicked feature's name, folder, and sanitized KML description, omitting the “Residential layout linework” section and repeated sections with the same heading. Imported KML searches match plot identifiers on any geometry and bring the matching layer into view. If features overlap, polygon clicks prefer the smallest containing feature; imported KML lines use an expanded click tolerance without changing their visible style. Existing status controls and the View details/PDF flow are unchanged.
 
 The portal's **Layers** tab includes an **Imported layouts → Sanctioned layouts** toggle when KML layouts are present. Selecting it shows the full KML layer (including its boundary, roads, amenities, and plots) for each layout containing a sanctioned plot; other imported KML layouts are temporarily hidden. Unselect it to restore the prior visibility.
 

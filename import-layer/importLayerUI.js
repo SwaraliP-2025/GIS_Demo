@@ -16,7 +16,6 @@ import {
   transformFeatureCollectionSimilarity,
 } from './georeference.js';
 import {
-  hasKmlPolygonGeometry,
   hasSanctionedKmlLayout,
   applyKmlImportStatus,
   kmlFeatureDisplayStatus,
@@ -27,7 +26,7 @@ import {
   kmlFeatureMatchesSearch,
   mergeKmlFeatureProperties,
   normalizeLayoutKey,
-} from './kmlFeatureUtils.js?v=20261216-8';
+} from './kmlFeatureUtils.js?v=20261217-1';
 import {
   DEFAULT_EPSG_SUGGEST,
   PLAN_PDF_URL,
@@ -109,6 +108,32 @@ export function initImportLayers(opts) {
         ? value.value : '';
     if (!source) return '';
     const parsed = new DOMParser().parseFromString(source, 'text/html');
+    const headings = Array.from(parsed.body.querySelectorAll('h1,h2,h3,h4,h5,h6'));
+    const seenHeadings = new Set();
+    const removedHeadings = new Set();
+    headings.forEach((heading) => {
+      const title = heading.textContent.replace(/\s+/g, ' ').trim().toLowerCase();
+      if (!title) return;
+      if (title === 'residential layout linework' || seenHeadings.has(title)) {
+        removedHeadings.add(heading);
+      } else {
+        seenHeadings.add(title);
+      }
+    });
+    Array.from(removedHeadings).reverse().forEach((sectionHeading) => {
+      const headingLevel = Number(sectionHeading.tagName.slice(1));
+      const nextSection = headings.find((heading) =>
+        !removedHeadings.has(heading) &&
+        (sectionHeading.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING) &&
+        Number(heading.tagName.slice(1)) <= headingLevel
+      );
+      const sectionRange = parsed.createRange();
+      sectionRange.setStartBefore(sectionHeading);
+      if (nextSection) sectionRange.setEndBefore(nextSection);
+      else sectionRange.setEnd(parsed.body, parsed.body.childNodes.length);
+      sectionRange.deleteContents();
+    });
+
     const allowed = new Set([
       'A', 'B', 'BLOCKQUOTE', 'BR', 'DIV', 'EM', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6',
       'I', 'LI', 'OL', 'P', 'SPAN', 'STRONG', 'TABLE', 'TBODY', 'TD', 'TH', 'THEAD',
@@ -151,8 +176,8 @@ export function initImportLayers(opts) {
 
   function kmlFeatureDetailsHtml(props) {
     const name = String(props.name || props.Name || '').trim();
-    const description = sanitizeKmlDescription(props.description || props.Description);
     const folder = String(props.kml_folder_path || props.kml_folder_name || '').trim();
+    const description = sanitizeKmlDescription(props.description || props.Description);
     if (!name && !folder && !description) return '';
     return `<section class="imp-kml-feature-details">
       ${name ? `<b>${esc(name)}</b>` : ''}
@@ -1292,7 +1317,7 @@ export function initImportLayers(opts) {
           ${plotFeatures.length ? `<label class="imp-kml-status">Layout type
             <select data-kml-layout-type>
               <option value="pending">Pending layout</option>
-              <option value="sanctioned">Tentative layout approved</option>
+              <option value="sanctioned">Approved Tentative Layout</option>
             </select>
           </label>` : ''}
           ${requiredKmlFields.some(([key]) => missingKmlFieldCount(key) > 0) ? `<div class="imp-plot-fields imp-kml-shared-fields">
@@ -1689,6 +1714,8 @@ export function initImportLayers(opts) {
           .setLatLng(e.latlng)
           .setContent(popupHtml(selected.feature.properties || {}, selected.rec, selected.feature))
           .openOn(map);
+        const popupElement = popup.getElement();
+        if (popupElement) L.DomEvent.disableScrollPropagation(popupElement);
         setTimeout(() => {
           const det = popup.getElement()?.querySelector('[data-imp-det]');
           if (det) det.onclick = () => showFeatureDetails(selected.feature, selected.rec.id);
@@ -1739,6 +1766,8 @@ export function initImportLayers(opts) {
           <button type="button" class="b" data-imp-details-close>Close</button>
         </div>
       </div>`;
+    const detailBox = modal.querySelector('.imp-modal-box');
+    if (detailBox) L.DomEvent.disableScrollPropagation(detailBox);
     modal.hidden = false;
     if (pdfUrl) {
       const frame = modal.querySelector('[data-imp-pdf-frame]');
@@ -2044,7 +2073,7 @@ export function initImportLayers(opts) {
     layers.forEach((rec) => {
       if (!isImportedKmlRecord(rec)) return;
       (rec.fc.features || []).forEach((feature) => {
-        if (!hasKmlPolygonGeometry(feature.geometry) ||
+        if (!feature.geometry ||
           isKmlLayoutBoundary(feature.properties || {}) ||
           !kmlFeatureMatchesSearch(feature, query, rec.name)) return;
         matches.push({ rec, feature });
@@ -2066,10 +2095,8 @@ export function initImportLayers(opts) {
 
     const records = new Set(matches.map(({ rec }) => rec));
     records.forEach((rec) => {
-      if (!rec.visible) {
-        rec.visible = true;
-        rec.group.addTo(map);
-      }
+      rec.visible = true;
+      if (!map.hasLayer(rec.group)) rec.group.addTo(map);
     });
     renderLayerList();
 
@@ -2254,7 +2281,7 @@ export function initImportLayers(opts) {
     if (!el) return;
     el.innerHTML = `
       <p class="imp-legend-h">Import status</p>
-      <div><s style="background:#27ae60"></s> Tentative layout approved</div>
+      <div><s style="background:#27ae60"></s> Approved Tentative Layout</div>
       <div><s style="background:#f1c40f"></s> Gunthewari</div>
       <div><s style="background:#e74c3c"></s> Unauthorised</div>
       <div><s style="background:#95a5a6"></s> Pending</div>`;

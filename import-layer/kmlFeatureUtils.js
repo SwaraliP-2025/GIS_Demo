@@ -66,9 +66,9 @@ export function applyKmlImportStatus(feature, status) {
  * @param {Record<string, unknown>} props
  */
 export function kmlFeatureDisplayStatus(props = {}, approvedLayout = false) {
-  if (approvedLayout) return 'Tentative layout approved';
+  if (approvedLayout) return 'Approved Tentative Layout';
   const status = String(props.layout_type || props.status || 'pending');
-  return status === 'sanctioned' ? 'Tentative layout approved' : status;
+  return status === 'sanctioned' ? 'Approved Tentative Layout' : status;
 }
 
 const KML_PROPERTY_ALIASES = {

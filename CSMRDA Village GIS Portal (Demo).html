@@ -1122,7 +1122,13 @@ buildDupNames();buildSh();shList();list();syncLayersTabChrome();wireVillageListP
 window.CSMRDA_MAP=map;
 window.refreshMapLegend=refreshMapLegend;
 window.dispatchEvent(new Event('csmrda-map-ready'));
+TG_SUB.lay_sanctioned.label='Approved Tentative Layout';
+function syncSearchLegend(){const searching=!!($('#ms').value.trim()||$('#q').value.trim());$('#lg').hidden=searching}
+$('#ms').addEventListener('input',syncSearchLegend);
+$('#ms').addEventListener('search',syncSearchLegend);
+$('#q').addEventListener('input',syncSearchLegend);
+syncSearchLegend();
 loadDefaultVillages();
 </script>
-<script type="module" src="import-layer/importLayerMain.js?v=20261216-8"></script>
+<script type="module" src="import-layer/importLayerMain.js?v=20261217-1"></script>
 </body></html>

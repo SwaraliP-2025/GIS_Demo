@@ -267,10 +267,10 @@ test('one selected import status applies to each KML plot without dropping prope
 test('KML card status prefers the selected layout type over missing or stale feature status', () => {
   assert.equal(
     kmlFeatureDisplayStatus({ layout_type: 'sanctioned', status: 'pending' }),
-    'Tentative layout approved'
+    'Approved Tentative Layout'
   );
-  assert.equal(kmlFeatureDisplayStatus({ layout_type: 'sanctioned' }), 'Tentative layout approved');
-  assert.equal(kmlFeatureDisplayStatus({ status: 'pending' }, true), 'Tentative layout approved');
+  assert.equal(kmlFeatureDisplayStatus({ layout_type: 'sanctioned' }), 'Approved Tentative Layout');
+  assert.equal(kmlFeatureDisplayStatus({ status: 'pending' }, true), 'Approved Tentative Layout');
   assert.equal(kmlFeatureDisplayStatus({}), 'pending');
 });
 
